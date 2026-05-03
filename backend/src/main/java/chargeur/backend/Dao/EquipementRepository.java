@@ -1,6 +1,6 @@
 package chargeur.backend.Dao;
 
-import chargeur.backend.Model.Equipement;
+import chargeur.backend.Model.Demande.Equipement;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

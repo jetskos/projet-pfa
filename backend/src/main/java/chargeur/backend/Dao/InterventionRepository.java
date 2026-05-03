@@ -1,6 +1,6 @@
 package chargeur.backend.Dao;
 
-import chargeur.backend.Model.Intervention;
+import chargeur.backend.Model.Intervention.Intervention;
 import chargeur.backend.enums.StatutIntervention;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

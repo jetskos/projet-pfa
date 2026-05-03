@@ -1,18 +1,19 @@
 package chargeur.backend.Model.Users;
 
-import chargeur.backend.Model.Notification;
 import chargeur.backend.enums.TypeRole;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Data;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
-public abstract class Utilisateur {
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class Utilisateur implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,12 +31,45 @@ public abstract class Utilisateur {
     protected String telephone;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     protected TypeRole role;
 
-    // Un utilisateur peut recevoir plusieurs notifications
-    @OneToMany(mappedBy = "destinataire", cascade = CascadeType.ALL)
-    @JsonIgnore
-    @ToString.Exclude
-    protected List<Notification> notifications;
+    // =========================================================
+    // MÉTHODES DE L'INTERFACE UserDetails (SPRING SECURITY)
+    // =========================================================
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        // Transforme votre Enum TypeRole en "ROLE_DEMANDEUR", "ROLE_TECHNICIEN", etc.
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override
+    public String getPassword() {
+        return motDePasse; // Spring Security utilisera ceci pour comparer les mots de passe
+    }
+
+    @Override
+    public String getUsername() {
+        return email; // Dans notre application, l'email sert d'identifiant de connexion !
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true; // Le compte est actif par défaut
+    }
 }

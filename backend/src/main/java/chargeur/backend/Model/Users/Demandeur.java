@@ -1,6 +1,6 @@
 package chargeur.backend.Model.Users;
 
-import chargeur.backend.Model.Demande;
+import chargeur.backend.Model.Demande.Demande;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;

@@ -1,5 +1,6 @@
-package chargeur.backend.Model;
+package chargeur.backend.Model.Demande;
 
+import chargeur.backend.Model.Intervention.MaintenancePreventive;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;

@@ -1,5 +1,7 @@
-package chargeur.backend.Model;
+package chargeur.backend.Model.Intervention;
 
+import chargeur.backend.Model.Demande.Demande;
+import chargeur.backend.Model.Rapport;
 import chargeur.backend.Model.Users.Responsable;
 import chargeur.backend.Model.Users.Technicien;
 import chargeur.backend.enums.Priorite;

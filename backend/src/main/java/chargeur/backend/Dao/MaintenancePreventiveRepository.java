@@ -1,6 +1,6 @@
 package chargeur.backend.Dao;
 
-import chargeur.backend.Model.MaintenancePreventive;
+import chargeur.backend.Model.Intervention.MaintenancePreventive;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

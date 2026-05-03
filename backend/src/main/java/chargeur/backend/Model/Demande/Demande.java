@@ -1,5 +1,6 @@
-package chargeur.backend.Model;
+package chargeur.backend.Model.Demande;
 
+import chargeur.backend.Model.Intervention.Intervention;
 import chargeur.backend.Model.Users.Demandeur;
 import chargeur.backend.enums.StatutDemande;
 import com.fasterxml.jackson.annotation.JsonIgnore;

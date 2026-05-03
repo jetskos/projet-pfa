@@ -1,5 +1,7 @@
 package chargeur.backend.Model;
 
+import chargeur.backend.Model.Intervention.Intervention;
+import chargeur.backend.Model.Intervention.PieceRechange;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;

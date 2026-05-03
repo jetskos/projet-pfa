@@ -1,6 +1,6 @@
 package chargeur.backend.Dao;
 
-import chargeur.backend.Model.Demande;
+import chargeur.backend.Model.Demande.Demande;
 import chargeur.backend.enums.StatutDemande;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

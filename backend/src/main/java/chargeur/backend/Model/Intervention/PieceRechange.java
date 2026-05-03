@@ -1,4 +1,4 @@
-package chargeur.backend.Model;
+package chargeur.backend.Model.Intervention;
 
 import jakarta.persistence.*;
 import lombok.*;
