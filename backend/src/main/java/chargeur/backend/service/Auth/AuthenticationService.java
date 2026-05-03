@@ -1,8 +1,8 @@
-package chargeur.backend.service;
+package chargeur.backend.service.Auth;
 
 import chargeur.backend.Dao.UtilisateurRepository;
-import chargeur.backend.Dto.AuthenticationRequest;
-import chargeur.backend.Dto.AuthenticationResponse;
+import chargeur.backend.Dto.Auth.AuthenticationRequest;
+import chargeur.backend.Dto.Auth.AuthenticationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

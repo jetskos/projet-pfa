@@ -1,4 +1,4 @@
-package chargeur.backend.Dto;
+package chargeur.backend.Dto.Auth;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class AuthenticationRequest {
-    private String email;
-    private String motDePasse;
+public class AuthenticationResponse {
+    private String token;
 }

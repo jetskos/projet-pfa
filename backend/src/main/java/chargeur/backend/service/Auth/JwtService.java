@@ -1,4 +1,4 @@
-package chargeur.backend.service;
+package chargeur.backend.service.Auth;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

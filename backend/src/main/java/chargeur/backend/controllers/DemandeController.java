@@ -1,7 +1,7 @@
 package chargeur.backend.controllers;
 
-import chargeur.backend.Dto.DemandeRequestDto;
-import chargeur.backend.Dto.DemandeResponseDto;
+import chargeur.backend.Dto.Demande.DemandeRequestDto;
+import chargeur.backend.Dto.Demande.DemandeResponseDto;
 import chargeur.backend.Model.Demande.Demande;
 import chargeur.backend.service.DemandeService;
 import org.springframework.beans.factory.annotation.Autowired;

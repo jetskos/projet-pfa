@@ -1,8 +1,8 @@
 package chargeur.backend.controllers;
 
-import chargeur.backend.Dto.AuthenticationRequest;
-import chargeur.backend.Dto.AuthenticationResponse;
-import chargeur.backend.service.AuthenticationService;
+import chargeur.backend.Dto.Auth.AuthenticationRequest;
+import chargeur.backend.Dto.Auth.AuthenticationResponse;
+import chargeur.backend.service.Auth.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

@@ -1,4 +1,4 @@
-package chargeur.backend.Dto;
+package chargeur.backend.Dto.Demande;
 
 import chargeur.backend.enums.StatutDemande;
 import lombok.Data;

@@ -1,6 +1,6 @@
 package chargeur.backend.Config;
 
-import chargeur.backend.service.JwtService;
+import chargeur.backend.service.Auth.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
