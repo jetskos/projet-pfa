@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +30,7 @@ public class InterventionService {
     private final DemandeRepository demandeRepository;
     private final TechnicienRepository technicienRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public InterventionResponseDto affecterIntervention(InterventionRequestDto dto) {
@@ -67,6 +70,10 @@ public class InterventionService {
 
         // 5. Save Intervention
         Intervention savedIntervention = interventionRepository.save(intervention);
+        notificationService.envoyerNotification(
+                technicien,
+                "Nouvelle intervention assignée : " + intervention.getTitre() + " sur le site " + intervention.getSite()
+        );
 
         // 6. Return mapped DTO
         return InterventionResponseDto.builder()
@@ -78,5 +85,30 @@ public class InterventionService {
                 .statutDemande(demande.getStatut().name())
                 .datePlanifiee(savedIntervention.getDatePlanifiee())
                 .build();
+    }
+
+    public List<InterventionResponseDto> getInterventionsByTechnicien(Long idTechnicien) {
+        // On récupère la liste depuis la base de données via le repository
+        return interventionRepository.findByTechnicien_IdUtilisateur(idTechnicien)
+                .stream() // On ouvre un flux pour transformer les données
+                .map(intervention -> {
+
+                    // Sécurisation au cas où l'intervention n'aurait pas de demande liée (ex: maintenance préventive)
+                    String statutDemandeStr = (intervention.getDemande() != null)
+                            ? intervention.getDemande().getStatut().name()
+                            : "N/A";
+
+                    // Construction et retour du DTO pour chaque intervention
+                    return InterventionResponseDto.builder()
+                            .idIntervention(intervention.getIdIntervention())
+                            .titre(intervention.getTitre())
+                            .nomTechnicien(intervention.getTechnicien().getNom() + " " + intervention.getTechnicien().getPrenom())
+                            .nomResponsable(intervention.getResponsable().getNom() + " " + intervention.getResponsable().getPrenom())
+                            .statutIntervention(intervention.getStatut().name())
+                            .statutDemande(statutDemandeStr)
+                            .datePlanifiee(intervention.getDatePlanifiee())
+                            .build();
+                })
+                .collect(Collectors.toList()); // On regroupe tout dans une nouvelle liste
     }
 }
