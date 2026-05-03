@@ -3,6 +3,7 @@ package chargeur.backend.Model;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Data
@@ -20,9 +21,6 @@ public class Rapport {
     @Column(columnDefinition = "TEXT")
     private String actionsRealisees;
 
-    @Column(columnDefinition = "TEXT")
-    private String piecesChangees;
-
     private Integer dureeMinutes;
     private String observations;
     private String resultat;
@@ -31,4 +29,13 @@ public class Rapport {
     @OneToOne
     @JoinColumn(name = "id_intervention", nullable = false, unique = true)
     private Intervention intervention;
+
+    // Le matériel RÉELLEMENT consommé lors de l'intervention (pour déduire du stock)
+    @ManyToMany
+    @JoinTable(
+            name = "rapport_pieces_consommees",
+            joinColumns = @JoinColumn(name = "id_rapport"),
+            inverseJoinColumns = @JoinColumn(name = "id_piece")
+    )
+    private List<PieceRechange> piecesConsommees;
 }

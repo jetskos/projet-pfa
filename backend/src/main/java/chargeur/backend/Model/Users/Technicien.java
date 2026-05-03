@@ -23,7 +23,7 @@ public class Technicien extends Utilisateur {
     private String zone;
     private String competence;
 
-    // Pour lister le planning ou l'historique des missions du technicien
+    // Pour lister le planning/ l'historique des missions du technicien
     @OneToMany(mappedBy = "technicien", cascade = CascadeType.ALL)
     @JsonIgnore
     @ToString.Exclude
