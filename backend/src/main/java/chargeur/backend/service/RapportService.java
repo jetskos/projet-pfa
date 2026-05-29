@@ -29,11 +29,16 @@ public class RapportService {
     @Transactional
     public RapportResponseDto soumettreRapport(RapportRequestDto dto) {
 
-        // 1. Récupération de l'intervention
+        // 1. VÉRIFICATION DE SÉCURITÉ : Empêcher le doublon avant l'insertion
+        if (rapportRepository.existsByIntervention_IdIntervention(dto.getIdIntervention())) {
+            throw new RuntimeException("Un rapport existe déjà pour cette intervention.");
+        }
+
+        // 2. Récupération de l'intervention
         Intervention intervention = interventionRepository.findById(dto.getIdIntervention())
                 .orElseThrow(() -> new RuntimeException("Intervention introuvable"));
 
-        // 2. Création du rapport
+        // 3. Création du rapport
         Rapport rapport = new Rapport();
         rapport.setIntervention(intervention);
         rapport.setDateRapport(LocalDateTime.now());
@@ -43,44 +48,51 @@ public class RapportService {
         rapport.setObservations(dto.getObservations());
         rapport.setResultat(dto.getResultat());
 
-        // 3. Gestion experte du STOCK (Le Double Lien)
+        // 4. Gestion du stock
         List<PieceRechange> piecesUtilisees = new ArrayList<>();
-
-        if (dto.getIdsPiecesConsommees() != null && !dto.getIdsPiecesConsommees().isEmpty()) {
+        if (dto.getIdsPiecesConsommees() != null) {
             for (Long idPiece : dto.getIdsPiecesConsommees()) {
                 PieceRechange piece = pieceRepository.findById(idPiece)
-                        .orElseThrow(() -> new RuntimeException("Pièce introuvable avec ID: " + idPiece));
-
-                // Vérification et déduction du stock
+                        .orElseThrow(() -> new RuntimeException("Pièce introuvable"));
                 if (piece.getQuantiteEnStock() > 0) {
                     piece.setQuantiteEnStock(piece.getQuantiteEnStock() - 1);
-                    pieceRepository.save(piece); // Sauvegarde du nouveau stock
+                    pieceRepository.save(piece);
                     piecesUtilisees.add(piece);
                 } else {
-                    throw new RuntimeException("Stock insuffisant pour la pièce : " + piece.getNom());
+                    throw new RuntimeException("Stock insuffisant pour : " + piece.getNom());
                 }
             }
         }
         rapport.setPiecesConsommees(piecesUtilisees);
 
-        // 4. Clôture de l'intervention
+        // 5. Clôture
         intervention.setStatut(StatutIntervention.TERMINE);
         interventionRepository.save(intervention);
 
-        // 5. Sauvegarde finale du rapport
         Rapport savedRapport = rapportRepository.save(rapport);
-
-        // 6. Construction de la réponse
-        List<String> nomsPieces = piecesUtilisees.stream()
-                .map(PieceRechange::getNom)
-                .collect(Collectors.toList());
 
         return RapportResponseDto.builder()
                 .idRapport(savedRapport.getIdRapport())
                 .resume(savedRapport.getResume())
                 .statutIntervention(intervention.getStatut().name())
-                .dateRapport(savedRapport.getDateRapport())
-                .nomsPiecesConsommees(nomsPieces)
                 .build();
+    }
+
+    public List<Rapport> getAllRapports() {
+        return rapportRepository.findAll();
+    }
+    @Transactional
+    public void approuverRapport(Long idRapport) {
+        Rapport rapport = rapportRepository.findById(idRapport)
+                .orElseThrow(() -> new RuntimeException("Rapport introuvable avec l'ID : " + idRapport));
+
+        // Utilisation de Boolean.TRUE.equals() pour éviter le NullPointerException
+        // si la valeur en base de données est NULL pour les anciens enregistrements.
+        if (Boolean.TRUE.equals(rapport.getEstApprouve())) {
+            throw new RuntimeException("Ce rapport a déjà été approuvé.");
+        }
+
+        rapport.setEstApprouve(true);
+        rapportRepository.save(rapport);
     }
 }

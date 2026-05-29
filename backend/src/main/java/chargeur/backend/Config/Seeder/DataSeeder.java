@@ -1,4 +1,4 @@
-package chargeur.backend.Config;
+package chargeur.backend.Config.Seeder;
 
 import chargeur.backend.Dao.DemandeRepository;
 import chargeur.backend.Dao.EquipementRepository;

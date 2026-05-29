@@ -1,4 +1,4 @@
-package chargeur.backend.Config;
+package chargeur.backend.Config.Security;
 
 import chargeur.backend.Dao.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;

@@ -8,6 +8,9 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
@@ -25,14 +28,19 @@ public class AuthenticationService {
                 )
         );
 
-        // 2. Si on arrive ici, c'est que le mot de passe est bon ! On récupère l'utilisateur.
+        // 2. Si on arrive ici, le mot de passe est bon ! On récupère l'utilisateur.
         var utilisateur = repository.findByEmail(request.getEmail())
                 .orElseThrow();
 
-        // 3. On génère le Token JWT (Le fameux badge VIP)
-        var jwtToken = jwtService.generateToken(utilisateur);
+        // 3. ✨ On glisse le rôle ET L'ID de l'utilisateur dans le JWT !
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("role", utilisateur.getAuthorities().toString());
+        extraClaims.put("id", utilisateur.getIdUtilisateur());
 
-        // 4. On le renvoie au frontend
+        // 4. On génère le Token avec ces nouvelles informations
+        var jwtToken = jwtService.generateToken(extraClaims, utilisateur);
+
+        // 5. On le renvoie au frontend
         return AuthenticationResponse.builder()
                 .token(jwtToken)
                 .build();

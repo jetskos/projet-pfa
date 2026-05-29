@@ -13,4 +13,5 @@ public class RapportResponseDto {
     private String statutIntervention;
     private LocalDateTime dateRapport;
     private List<String> nomsPiecesConsommees; // On renvoie le nom des pièces pour l'affichage
+    private Boolean estApprouve;
 }

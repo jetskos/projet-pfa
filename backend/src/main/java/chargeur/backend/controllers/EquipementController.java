@@ -24,4 +24,14 @@ public class EquipementController {
     public ResponseEntity<List<Equipement>> getAll() {
         return ResponseEntity.ok(equipementService.getAllEquipements());
     }
+    @PutMapping("/{id}")
+    public ResponseEntity<Equipement> modifierEquipement(@PathVariable Long id, @RequestBody Equipement details) {
+        return ResponseEntity.ok(equipementService.modifierEquipement(id, details));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> supprimerEquipement(@PathVariable Long id) {
+        equipementService.supprimerEquipement(id);
+        return ResponseEntity.ok().build();
+    }
 }

@@ -26,6 +26,8 @@ public class Rapport {
     private Integer dureeMinutes;
     private String observations;
     private String resultat;
+    @Column(name = "est_approuve")
+    private Boolean estApprouve = false;
 
     // Appartient à une intervention
     @OneToOne

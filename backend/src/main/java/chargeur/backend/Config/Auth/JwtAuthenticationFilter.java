@@ -1,4 +1,4 @@
-package chargeur.backend.Config;
+package chargeur.backend.Config.Auth;
 
 import chargeur.backend.service.Auth.JwtService;
 import jakarta.servlet.FilterChain;

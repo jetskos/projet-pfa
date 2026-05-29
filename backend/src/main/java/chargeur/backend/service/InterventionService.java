@@ -111,4 +111,17 @@ public class InterventionService {
                 })
                 .collect(Collectors.toList()); // On regroupe tout dans une nouvelle liste
     }
+    public InterventionResponseDto getInterventionById(Long id) {
+        Intervention intervention = interventionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Intervention non trouvée"));
+
+        return InterventionResponseDto.builder()
+                .idIntervention(intervention.getIdIntervention())
+                .titre(intervention.getTitre())
+                .nomTechnicien(intervention.getTechnicien().getNom() + " " + intervention.getTechnicien().getPrenom())
+                .nomResponsable(intervention.getResponsable().getNom() + " " + intervention.getResponsable().getPrenom())
+                .statutIntervention(intervention.getStatut().name())
+                .datePlanifiee(intervention.getDatePlanifiee())
+                .build();
+    }
 }
