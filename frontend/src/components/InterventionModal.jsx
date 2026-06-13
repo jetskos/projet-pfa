@@ -3,32 +3,20 @@ import api from '../services/api';
 
 export default function InterventionModal({ mission, onClose, onSuccess }) {
     const [activeTab, setActiveTab] = useState('details');
-    
-    // Form state variables
     const [actionsRealisees, setActionsRealisees] = useState('');
     const [dureeMinutes, setDureeMinutes] = useState(60);
     const [resultat, setResultat] = useState('Opérationnel');
     const [piecesStock, setPiecesStock] = useState([]);
     const [pieceSelectionnee, setPieceSelectionnee] = useState('');
     
-    // Application state
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
 
     const isClosed = mission.statutIntervention === 'TERMINE';
 
     useEffect(() => {
-        const fetchPieces = async () => {
-            try {
-                const res = await api.get('/pieces'); 
-                setPiecesStock(res.data);
-            } catch (error) {
-                console.error("Erreur lors de la recuperation du catalogue des pieces:", error);
-            }
-        };
-        
         if (!isClosed) {
-            fetchPieces();
+            api.get('/pieces').then(res => setPiecesStock(res.data)).catch(console.error);
         }
     }, [isClosed]);
 
@@ -39,16 +27,16 @@ export default function InterventionModal({ mission, onClose, onSuccess }) {
             await api.post('/rapports/soumettre', {
                 idIntervention: mission.idIntervention,
                 resume: `Maintenance corrective - ${mission.titre}`,
-                actionsRealisees: actionsRealisees,
+                actionsRealisees,
                 dureeMinutes: parseInt(dureeMinutes),
-                resultat: resultat,
+                resultat,
                 observations: "",
                 idsPiecesConsommees: pieceSelectionnee ? [parseInt(pieceSelectionnee)] : []
             });
             onSuccess(); 
         } catch (error) {
-            console.error("Erreur lors de la soumission du rapport:", error);
-            alert("Erreur systeme : Impossible de sauvegarder le document.");
+            console.error(error);
+            alert("Erreur système lors de la soumission.");
         } finally {
             setIsSubmitting(false);
         }
@@ -57,10 +45,7 @@ export default function InterventionModal({ mission, onClose, onSuccess }) {
     const handleDownloadPDF = async () => {
         setIsDownloading(true);
         try {
-            const response = await api.get(`/interventions/${mission.idIntervention}/pdf`, {
-                responseType: 'blob' 
-            });
-            
+            const response = await api.get(`/interventions/${mission.idIntervention}/pdf`, { responseType: 'blob' });
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
@@ -69,107 +54,84 @@ export default function InterventionModal({ mission, onClose, onSuccess }) {
             link.click();
             link.parentNode.removeChild(link); 
         } catch (error) {
-            console.error("Erreur lors du telechargement du PDF:", error);
-            alert("Erreur systeme : Le document PDF n'a pas pu etre genere.");
+            console.error(error);
+            alert("Erreur lors de la génération du PDF.");
         } finally {
             setIsDownloading(false);
         }
     };
 
+    const inputStyle = { width: '100%', padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '13px', outline: 'none', background: '#f9fafb' };
+    const labelStyle = { display: 'block', fontSize: '11px', fontWeight: 600, color: '#4b5563', textTransform: 'uppercase', marginBottom: '6px' };
+
     return (
-        <div className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center" style={{ backgroundColor: 'rgba(15, 23, 42, 0.7)', zIndex: 1050, backdropFilter: 'blur(4px)' }}>
-            <div className="card border-0 shadow-lg" style={{ width: '650px', borderRadius: '8px', overflow: 'hidden' }}>
-                <div className="card-header bg-dark text-white border-0 px-4 py-3 d-flex justify-content-between align-items-center">
-                    <h5 className="m-0 fw-medium" style={{ fontSize: '15px' }}>Dossier d'intervention INT-{mission.idIntervention}</h5>
-                    <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(17, 24, 39, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1050 }}>
+            <div style={{ background: '#fff', width: '600px', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }}>
+                
+                {/* En-tête */}
+                <div style={{ padding: '16px 24px', background: '#111827', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: '#fff' }}>Dossier d'intervention INT-{mission.idIntervention}</h3>
+                    <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#9ca3af', fontSize: '20px', cursor: 'pointer' }}>×</button>
                 </div>
 
-                <div className="bg-light border-bottom px-4 pt-3">
-                    <ul className="nav nav-tabs border-0" style={{ gap: '15px' }}>
-                        <li className="nav-item">
-                            <button 
-                                className={`nav-link border-0 bg-transparent fw-medium pb-3 ${activeTab === 'details' ? 'text-primary border-bottom border-primary border-3' : 'text-muted'}`} 
-                                onClick={() => setActiveTab('details')}
-                            >
-                                Details du dossier
-                            </button>
-                        </li>
-                        <li className="nav-item">
-                            <button 
-                                className={`nav-link border-0 bg-transparent fw-medium pb-3 ${activeTab === 'cloture' ? 'text-primary border-bottom border-primary border-3' : 'text-muted'}`} 
-                                onClick={() => setActiveTab('cloture')}
-                            >
-                                Cloture technique
-                            </button>
-                        </li>
-                    </ul>
+                {/* Onglets */}
+                <div style={{ display: 'flex', borderBottom: '1px solid #e5e7eb', background: '#fafafa', padding: '0 24px' }}>
+                    <button onClick={() => setActiveTab('details')} style={{ padding: '16px 0', marginRight: '24px', border: 'none', background: 'none', fontSize: '13px', fontWeight: 600, cursor: 'pointer', color: activeTab === 'details' ? '#2563eb' : '#6b7280', borderBottom: activeTab === 'details' ? '2px solid #2563eb' : '2px solid transparent' }}>Détails de l'incident</button>
+                    <button onClick={() => setActiveTab('cloture')} style={{ padding: '16px 0', border: 'none', background: 'none', fontSize: '13px', fontWeight: 600, cursor: 'pointer', color: activeTab === 'cloture' ? '#2563eb' : '#6b7280', borderBottom: activeTab === 'cloture' ? '2px solid #2563eb' : '2px solid transparent' }}>Clôture Technique</button>
                 </div>
-                
-                <div className="card-body p-4 bg-white" style={{ minHeight: '350px', maxHeight: '60vh', overflowY: 'auto' }}>
+
+                {/* Contenu */}
+                <div style={{ padding: '24px', maxHeight: '60vh', overflowY: 'auto' }}>
                     {activeTab === 'details' ? (
-                        <div className="animate__animated animate__fadeIn">
-                            <div className="d-flex justify-content-between align-items-center mb-3">
-                                <h6 className="fw-bold text-dark m-0 text-uppercase" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Informations de la demande</h6>
-                                <button 
-                                    onClick={handleDownloadPDF} 
-                                    disabled={isDownloading}
-                                    type="button" 
-                                    className="btn btn-sm btn-outline-dark fw-medium px-3 border-1 d-flex align-items-center"
-                                >
-                                    {isDownloading ? (
-                                        <><span className="spinner-border spinner-border-sm me-2"></span> Generation...</>
-                                    ) : (
-                                        "Exporter PDF"
-                                    )}
+                        <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                                <label style={labelStyle}>Informations de la demande</label>
+                                <button onClick={handleDownloadPDF} disabled={isDownloading} style={{ background: '#fff', border: '1px solid #d1d5db', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', color: '#374151' }}>
+                                    {isDownloading ? 'Génération...' : 'Exporter PDF'}
                                 </button>
                             </div>
-                            <p className="mb-1 text-muted" style={{ fontSize: '13px' }}>Demandeur : <span className="fw-medium text-dark">{mission.nomDemandeur}</span></p>
-                            <div className="bg-light p-3 border-1 rounded-1 mt-3">
-                                <p className="text-dark m-0" style={{ fontSize: '13px', whiteSpace: 'pre-wrap' }}>
+                            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '12px' }}>Demandeur : <strong>{mission.nomDemandeur}</strong></p>
+                            <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', padding: '16px', borderRadius: '8px' }}>
+                                <p style={{ fontSize: '13px', color: '#4b5563', margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                                     {mission.descriptionDemande || "Aucune description fournie par le demandeur."}
                                 </p>
                             </div>
                         </div>
                     ) : (
-                        <div className="animate__animated animate__fadeIn">
+                        <div>
                             {isClosed ? (
-                                <div className="alert alert-secondary text-center border-1 p-4 rounded-1 mt-3">
-                                    <h5 className="fw-medium mb-2" style={{ fontSize: '15px' }}>Dossier cloture</h5>
-                                    <p className="text-muted mb-0" style={{ fontSize: '13px' }}>
-                                        Cette intervention a ete enregistree definitivement. Les modifications ulterieures ne sont pas autorisees.
-                                    </p>
+                                <div style={{ background: '#f3f4f6', padding: '24px', borderRadius: '8px', textAlign: 'center' }}>
+                                    <div style={{ fontSize: '14px', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>Dossier clôturé</div>
+                                    <div style={{ fontSize: '13px', color: '#6b7280' }}>Ce rapport a déjà été transmis et verrouillé.</div>
                                 </div>
                             ) : (
                                 <form onSubmit={handleSubmit}>
-                                    <div className="mb-3">
-                                        <label className="form-label text-muted fw-bold" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Actions realisees</label>
-                                        <textarea className="form-control bg-light border-1" rows="3" value={actionsRealisees} onChange={e => setActionsRealisees(e.target.value)} required placeholder="Saisir le detail technique de l'intervention..."></textarea>
+                                    <div style={{ marginBottom: '16px' }}>
+                                        <label style={labelStyle}>Actions réalisées</label>
+                                        <textarea style={{...inputStyle, minHeight: '80px', resize: 'none'}} value={actionsRealisees} onChange={e => setActionsRealisees(e.target.value)} required placeholder="Saisir le détail technique de l'intervention..."></textarea>
                                     </div>
-                                    
-                                    <div className="row mb-3 g-3">
-                                        <div className="col-6">
-                                            <label className="form-label text-muted fw-bold" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Temps alloue (minutes)</label>
-                                            <input type="number" className="form-control bg-light border-1" value={dureeMinutes} onChange={e => setDureeMinutes(e.target.value)} required min="1" />
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                                        <div>
+                                            <label style={labelStyle}>Temps alloué (minutes)</label>
+                                            <input type="number" style={inputStyle} value={dureeMinutes} onChange={e => setDureeMinutes(e.target.value)} required min="1" />
                                         </div>
-                                        <div className="col-6">
-                                            <label className="form-label text-muted fw-bold" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Diagnostic final</label>
-                                            <select className="form-select bg-light border-1" value={resultat} onChange={e => setResultat(e.target.value)}>
-                                                <option value="Opérationnel">Equipement operationnel</option>
-                                                <option value="Non Réparé">Anomalie critique persistante</option>
+                                        <div>
+                                            <label style={labelStyle}>Diagnostic final</label>
+                                            <select style={inputStyle} value={resultat} onChange={e => setResultat(e.target.value)}>
+                                                <option value="Opérationnel">Équipement opérationnel</option>
+                                                <option value="Non Réparé">Anomalie critique</option>
                                             </select>
                                         </div>
                                     </div>
-
-                                    <div className="mb-4">
-                                        <label className="form-label text-muted fw-bold" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pieces de rechange (Optionnel)</label>
-                                        <select className="form-select bg-light border-1" value={pieceSelectionnee} onChange={e => setPieceSelectionnee(e.target.value)}>
-                                            <option value="">-- Neant --</option>
+                                    <div style={{ marginBottom: '24px' }}>
+                                        <label style={labelStyle}>Pièce de rechange consommée (Optionnel)</label>
+                                        <select style={inputStyle} value={pieceSelectionnee} onChange={e => setPieceSelectionnee(e.target.value)}>
+                                            <option value="">-- Néant --</option>
                                             {piecesStock.map(p => <option key={p.idPiece} value={p.idPiece}>{p.reference} - {p.nom}</option>)}
                                         </select>
                                     </div>
-
-                                    <button type="submit" className="btn btn-primary w-100 fw-medium" disabled={isSubmitting}>
-                                        {isSubmitting ? 'Traitement en cours...' : 'Valider le rapport'}
+                                    <button type="submit" disabled={isSubmitting} style={{ width: '100%', padding: '12px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+                                        {isSubmitting ? 'Traitement...' : 'Soumettre le rapport'}
                                     </button>
                                 </form>
                             )}

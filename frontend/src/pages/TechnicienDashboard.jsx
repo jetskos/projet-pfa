@@ -1,29 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import NavBar from '../components/NavBar';
-import SearchBar from '../components/SearchBar';
-import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
-import LoadingIndicator from '../components/LoadingIndicator';
 import ToastAlert from '../components/ToastAlert';
 import InterventionModal from '../components/InterventionModal'; 
 
 export default function TechnicienDashboard() {
     const [missions, setMissions] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [rechercheMission, setRechercheMission] = useState('');
-    
     const [missionSelectionnee, setMissionSelectionnee] = useState(null);
     const [toastMessage, setToastMessage] = useState('');
 
     const userName = localStorage.getItem('user_name') || 'Technicien';
     const userRole = localStorage.getItem('user_role') || 'Support Technique';
+    const userId = localStorage.getItem('user_id');
 
     const fetchMissions = async () => {
         try {
-            const userId = localStorage.getItem('user_id'); 
             const response = await api.get(`/interventions/mes-missions/${userId}`);
-            setMissions(response.data);
+            // Trier pour avoir les tâches en cours en premier
+            const sortedMissions = response.data.sort((a, b) => {
+                if (a.statutIntervention !== 'TERMINE' && b.statutIntervention === 'TERMINE') return -1;
+                if (a.statutIntervention === 'TERMINE' && b.statutIntervention !== 'TERMINE') return 1;
+                return new Date(b.datePlanifiee) - new Date(a.datePlanifiee);
+            });
+            setMissions(sortedMissions);
         } catch (error) {
             console.error("Erreur de récupération:", error);
         } finally {
@@ -32,119 +33,104 @@ export default function TechnicienDashboard() {
     };
 
     useEffect(() => {
-        fetchMissions();
-    }, []);
-
-    const missionsFiltrees = missions.filter((m) => {
-        const terme = rechercheMission.toLowerCase();
-        return (m.titre || '').toLowerCase().includes(terme) || 
-               `int-${m.idIntervention}`.toLowerCase().includes(terme);
-    });
+        if (userId) fetchMissions();
+    }, [userId]);
 
     const handleModalSuccess = () => {
         setMissionSelectionnee(null);
         fetchMissions();
-        setToastMessage("Le rapport a été validé et enregistré dans le système.");
+        setToastMessage("Le rapport a été validé et enregistré.");
         setTimeout(() => setToastMessage(''), 4000);
     };
 
-    const interventionsEnCours = missions.filter(m => m.statutIntervention !== 'TERMINE').length;
-    const interventionsTerminees = missions.filter(m => m.statutIntervention === 'TERMINE').length;
+    const stats = {
+        actives: missions.filter(m => m.statutIntervention !== 'TERMINE').length,
+        terminees: missions.filter(m => m.statutIntervention === 'TERMINE').length
+    };
 
     return (
-        <div className="bg-light" style={{ minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif' }}>
+        <div style={{ minHeight: '100vh', background: '#fafafa', fontFamily: "'Inter', system-ui, sans-serif" }}>
             <NavBar 
                 utilisateur={userName} 
                 role={userRole} 
                 homeLink="/technicien"
                 liens={[
-                    { nom: "Mes missions", path: "/technicien", active: true },
+                    { nom: "Mes missions", path: "/technicien" },
                     { nom: "Calendrier", path: "/technicien/calendrier" },
-                    { nom: "Inventaire", path: "/technicien/inventaire" }
+                    { nom: "Inventaire Magasin", path: "/technicien/inventaire" }
                 ]}
             />
 
-            <div className="container py-5">
-                <ToastAlert message={toastMessage} />
-                <PageHeader 
-                    title="Missions d'intervention" 
-                    subtitle="Gestion des ordres de travail assignés." 
-                />
+            <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
+                <ToastAlert message={toastMessage} type="success" />
 
-                <div className="row mb-4 g-4">
-                    <div className="col-md-6">
-                        <div className="card border-0 shadow-sm rounded-2 h-100 p-2">
-                            <div className="card-body d-flex align-items-center">
-                                <div className="bg-primary bg-opacity-10 text-primary rounded-1 d-flex justify-content-center align-items-center me-4" style={{width: '60px', height: '60px'}}>
-                                    <h3 className="m-0 fw-bold">{interventionsEnCours}</h3>
-                                </div>
-                                <div>
-                                    <h6 className="fw-bold text-dark mb-1">Missions actives</h6>
-                                    <p className="text-muted small mb-0">En attente de résolution</p>
-                                </div>
-                            </div>
+                <div style={{ marginBottom: '32px' }}>
+                    <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#111827', margin: '0 0 8px 0' }}>Mes missions assignées</h1>
+                    <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>Traitez vos interventions et rédigez vos rapports techniques.</p>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '20px', marginBottom: '32px' }}>
+                    <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '20px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+                        <div style={{ width: '56px', height: '56px', background: '#eff6ff', color: '#2563eb', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', fontWeight: 700 }}>
+                            {stats.actives}
+                        </div>
+                        <div>
+                            <div style={{ fontSize: '16px', fontWeight: 600, color: '#111827' }}>Missions Actives</div>
+                            <div style={{ fontSize: '13px', color: '#6b7280' }}>En attente d'exécution ou de rapport</div>
                         </div>
                     </div>
-                    <div className="col-md-6">
-                        <div className="card border-0 shadow-sm rounded-2 h-100 p-2">
-                            <div className="card-body d-flex align-items-center">
-                                <div className="bg-success bg-opacity-10 text-success rounded-1 d-flex justify-content-center align-items-center me-4" style={{width: '60px', height: '60px'}}>
-                                    <h3 className="m-0 fw-bold">{interventionsTerminees}</h3>
-                                </div>
-                                <div>
-                                    <h6 className="fw-bold text-dark mb-1">Missions clôturées</h6>
-                                    <p className="text-muted small mb-0">Rapports validés</p>
-                                </div>
-                            </div>
+                    <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '20px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+                        <div style={{ width: '56px', height: '56px', background: '#f0fdf4', color: '#166534', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', fontWeight: 700 }}>
+                            {stats.terminees}
+                        </div>
+                        <div>
+                            <div style={{ fontSize: '16px', fontWeight: 600, color: '#111827' }}>Missions Clôturées</div>
+                            <div style={{ fontSize: '13px', color: '#6b7280' }}>Historique des interventions résolues</div>
                         </div>
                     </div>
                 </div>
 
-                <div className="card border-0 shadow-sm rounded-2 overflow-hidden">
-                    <div className="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-                        <h6 className="m-0 fw-bold text-dark">Registre des tâches</h6>
-                        <SearchBar valeur={rechercheMission} onChange={setRechercheMission} placeholder="Référence ou titre..." />
-                    </div>
-                    
-                    <div className="table-responsive">
-                        {loading ? (
-                            <LoadingIndicator />
-                        ) : missionsFiltrees.length === 0 ? (
-                            <div className="p-5 text-center text-muted fw-medium">Aucune mission assignée.</div>
-                        ) : (
-                            <table className="table table-hover align-middle mb-0">
-                                <thead className="bg-light text-muted">
-                                    <tr style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                        <th className="px-4 py-3 border-0">Référence</th>
-                                        <th className="py-3 border-0">Titre de la mission</th>
-                                        <th className="py-3 border-0">Date Planifiée</th>
-                                        <th className="py-3 border-0">Statut</th>
-                                        <th className="text-end px-4 py-3 border-0">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {missionsFiltrees.map((mission) => (
-                                        <tr key={mission.idIntervention}>
-                                            <td className="px-4 fw-medium text-dark" style={{ fontSize: '13px' }}>INT-{mission.idIntervention}</td>
-                                            <td className="fw-medium text-dark" style={{ fontSize: '13px' }}>{mission.titre}</td>
-                                            <td className="text-muted" style={{ fontSize: '13px' }}>
-                                                {new Date(mission.datePlanifiee).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}
-                                            </td>
-                                            <td><StatusBadge status={mission.statutIntervention} /></td>
-                                            <td className="text-end px-4 py-3">
-                                                <button 
-                                                    className={`btn btn-sm px-3 fw-medium ${mission.statutIntervention === 'TERMINE' ? 'btn-light border text-dark' : 'btn-dark'}`}
-                                                    onClick={() => setMissionSelectionnee(mission)}
-                                                >
-                                                    {mission.statutIntervention === 'TERMINE' ? 'Consulter' : 'Traiter'}
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        )}
-                    </div>
+                <div style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #e5e7eb', overflow: 'hidden' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                        <thead>
+                            <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
+                                <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Référence</th>
+                                <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Sujet de l'intervention</th>
+                                <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Planification</th>
+                                <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Statut</th>
+                                <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', textAlign: 'right' }}>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {loading ? (
+                                <tr><td colSpan="5" style={{ padding: '32px', textAlign: 'center', color: '#6b7280', fontSize: '14px' }}>Chargement...</td></tr>
+                            ) : missions.length === 0 ? (
+                                <tr><td colSpan="5" style={{ padding: '32px', textAlign: 'center', color: '#6b7280', fontSize: '14px' }}>Aucune mission assignée.</td></tr>
+                            ) : missions.map((mission) => (
+                                <tr key={mission.idIntervention} style={{ borderBottom: '1px solid #f3f4f6' }}>
+                                    <td style={{ padding: '16px 24px', fontSize: '13px', fontWeight: 600, color: '#111827' }}>INT-{mission.idIntervention}</td>
+                                    <td style={{ padding: '16px 24px', fontSize: '13px', color: '#374151', fontWeight: 500 }}>{mission.titre}</td>
+                                    <td style={{ padding: '16px 24px', fontSize: '13px', color: '#6b7280' }}>
+                                        {new Date(mission.datePlanifiee).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}
+                                    </td>
+                                    <td style={{ padding: '16px 24px' }}><StatusBadge status={mission.statutIntervention} /></td>
+                                    <td style={{ padding: '16px 24px', textAlign: 'right' }}>
+                                        <button 
+                                            onClick={() => setMissionSelectionnee(mission)}
+                                            style={{ 
+                                                background: mission.statutIntervention === 'TERMINE' ? '#f3f4f6' : '#2563eb', 
+                                                color: mission.statutIntervention === 'TERMINE' ? '#4b5563' : '#fff',
+                                                border: mission.statutIntervention === 'TERMINE' ? '1px solid #e5e7eb' : 'none', 
+                                                padding: '6px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: 500, cursor: 'pointer'
+                                            }}
+                                        >
+                                            {mission.statutIntervention === 'TERMINE' ? 'Consulter' : 'Ouvrir'}
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 

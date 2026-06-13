@@ -1,26 +1,27 @@
 import React from 'react';
 
 export default function StatusBadge({ status }) {
-    let config = { bg: 'secondary', text: 'Non Défini' };
+    let s = { bg: '#f3f4f6', color: '#4b5563', text: status || 'INCONNU', dot: '#9ca3af' };
     
-    switch(status) {
-        // Demandes & Interventions
-        case 'NOUVEAU': config = { bg: 'danger', text: 'À Assigner' }; break;
-        case 'EN_COURS': config = { bg: 'primary', text: 'En Cours' }; break;
-        case 'TERMINE': config = { bg: 'success', text: 'Clôturé' }; break;
-        // Parc Informatique
-        case 'EN_MARCHE': config = { bg: 'success', text: 'Opérationnel' }; break;
-        case 'EN_PANNE': config = { bg: 'danger', text: 'Défaillant' }; break;
-        case 'EN_MAINTENANCE': config = { bg: 'warning', text: 'Maintenance Requise' }; break;
-        // Rapports
-        case 'Opérationnel': config = { bg: 'success', text: 'Opérationnel' }; break;
-        case 'Non Réparé': config = { bg: 'danger', text: 'Non Réparé' }; break;
-        default: config = { bg: 'secondary', text: status || 'Inconnu' };
+    const statusUpper = (status || '').toUpperCase();
+
+    if (['NOUVEAU', 'EN_PANNE', 'NON RÉPARÉ'].includes(statusUpper)) {
+        s = { bg: '#fef2f2', color: '#dc2626', text: statusUpper === 'NOUVEAU' ? 'À ASSIGNER' : statusUpper, dot: '#ef4444' };
+    } else if (['EN_COURS', 'EN_MAINTENANCE', 'PLANIFIE'].includes(statusUpper)) {
+        s = { bg: '#fffbeb', color: '#b45309', text: statusUpper === 'EN_COURS' ? 'EN COURS' : statusUpper, dot: '#f59e0b' };
+    } else if (['TERMINE', 'EN_MARCHE', 'OPÉRATIONNEL'].includes(statusUpper)) {
+        s = { bg: '#f0fdf4', color: '#166534', text: statusUpper === 'TERMINE' ? 'RÉSOLU' : statusUpper, dot: '#22c55e' };
     }
 
     return (
-        <span className={`badge bg-${config.bg} bg-opacity-10 text-${config.bg} fw-bold px-3 py-2 rounded-pill`}>
-            {config.text}
+        <span style={{
+            display: 'inline-flex', alignItems: 'center', gap: '6px',
+            padding: '4px 10px', borderRadius: '6px',
+            fontSize: '11px', fontWeight: 600, letterSpacing: '0.03em',
+            background: s.bg, color: s.color, border: `1px solid ${s.color}30`
+        }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: s.dot }}></span>
+            {s.text}
         </span>
     );
 }

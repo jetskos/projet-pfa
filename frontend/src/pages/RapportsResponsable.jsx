@@ -1,19 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import NavBar from '../components/NavBar';
-import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
-import LoadingIndicator from '../components/LoadingIndicator';
 
 export default function RapportsResponsable() {
     const [rapports, setRapports] = useState([]);
     const [loading, setLoading] = useState(true);
-    
     const [recherche, setRecherche] = useState('');
     const [filtreResultat, setFiltreResultat] = useState('');
-    
     const [selectedRapport, setSelectedRapport] = useState(null);
-    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
     const userName = localStorage.getItem('user_name') || 'Responsable';
     const userRole = localStorage.getItem('user_role') || 'Supervision';
@@ -41,25 +36,13 @@ export default function RapportsResponsable() {
         return matchTexte && matchStatut;
     });
 
-    const handleViewDetails = (rapport) => {
-        setSelectedRapport(rapport);
-        setIsViewModalOpen(true);
-    };
-
-    const handleCloseModal = () => {
-        setIsViewModalOpen(false);
-        setSelectedRapport(null);
-    };
-
     const handleApprove = async (idRapport) => {
         try {
             await api.patch(`/rapports/${idRapport}/approuver`);
             setRapports(currentRapports => 
-                currentRapports.map(rap => 
-                    rap.idRapport === idRapport ? { ...rap, estApprouve: true } : rap
-                )
+                currentRapports.map(rap => rap.idRapport === idRapport ? { ...rap, estApprouve: true } : rap)
             );
-            handleCloseModal();
+            setSelectedRapport(null);
         } catch (error) {
             console.error("Erreur d'approbation:", error);
         }
@@ -81,11 +64,9 @@ export default function RapportsResponsable() {
     };
 
     return (
-        <div className="bg-light" style={{ minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif' }}>
+        <div style={{ minHeight: '100vh', background: '#fafafa', fontFamily: "'Inter', system-ui, sans-serif" }}>
             <NavBar 
-                utilisateur={userName} 
-                role={userRole} 
-                homeLink="/responsable"
+                utilisateur={userName} role={userRole} homeLink="/responsable"
                 liens={[
                     { nom: "Supervision", path: "/responsable" },
                     { nom: "Parc Informatique", path: "/responsable/parc" },
@@ -94,104 +75,100 @@ export default function RapportsResponsable() {
                 ]}
             />
 
-            <div className="container py-5">
-                <PageHeader 
-                    title="Audit des Rapports" 
-                    subtitle="Validation hiérarchique et archives techniques." 
-                    actionButton={
-                        <div className="badge bg-secondary bg-opacity-10 text-dark px-3 py-2 rounded-1 border">
-                            {rapportsFiltres.length} Enregistrement(s)
-                        </div>
-                    }
-                />
+            <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '32px' }}>
+                    <div>
+                        <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#111827', margin: '0 0 8px 0' }}>Audit des Rapports</h1>
+                        <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>Validation hiérarchique et archives techniques.</p>
+                    </div>
+                    <div style={{ background: '#f3f4f6', color: '#4b5563', padding: '8px 16px', borderRadius: '6px', fontSize: '13px', fontWeight: 600 }}>
+                        {rapportsFiltres.length} Enregistrement(s)
+                    </div>
+                </div>
 
-                <div className="card border-0 shadow-sm rounded-2 overflow-hidden mt-4">
-                    <div className="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center gap-3">
-                        <h6 className="m-0 fw-bold text-dark d-none d-md-block">Registre</h6>
-                        
-                        <div className="d-flex gap-2 flex-grow-1 justify-content-md-end">
-                            <select className="form-select bg-light border-1" style={{ maxWidth: '200px' }} value={filtreResultat} onChange={(e) => setFiltreResultat(e.target.value)}>
+                <div style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #e5e7eb', overflow: 'hidden' }}>
+                    <div style={{ padding: '16px 24px', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <h2 style={{ fontSize: '15px', fontWeight: 600, color: '#111827', margin: 0 }}>Registre documentaire</h2>
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <select style={{ padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '13px', outline: 'none' }} value={filtreResultat} onChange={(e) => setFiltreResultat(e.target.value)}>
                                 <option value="">Tous les diagnostics</option>
                                 <option value="Opérationnel">Opérationnel</option>
                                 <option value="Non Réparé">Anomalie Critique</option>
                             </select>
-                            <input type="text" className="form-control bg-light border-1" placeholder="Recherche..." style={{ maxWidth: '250px' }} value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+                            <input type="text" placeholder="Recherche..." value={recherche} onChange={(e) => setRecherche(e.target.value)} style={{ padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '13px', width: '250px', outline: 'none' }} />
                         </div>
                     </div>
                     
-                    <div className="table-responsive">
-                        {loading ? (
-                            <LoadingIndicator />
-                        ) : (
-                            <table className="table table-hover align-middle mb-0">
-                                <thead className="bg-light text-muted">
-                                    <tr style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                        <th className="px-4 py-3 border-0">Référence</th>
-                                        <th className="py-3 border-0">Date de transmission</th>
-                                        <th className="py-3 border-0">Résumé</th>
-                                        <th className="py-3 border-0">Diagnostic</th>
-                                        <th className="py-3 border-0">Validation</th>
-                                        <th className="text-end px-4 py-3 border-0">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {rapportsFiltres.map(rap => (
-                                        <tr key={rap.idRapport}>
-                                            <td className="px-4 fw-bold text-dark" style={{ fontSize: '13px' }}>RPT-{rap.idRapport}</td>
-                                            <td className="text-muted" style={{ fontSize: '13px' }}>
-                                                {new Date(rap.dateRapport).toLocaleDateString('fr-FR')}
-                                            </td>
-                                            <td className="text-truncate text-muted" style={{ maxWidth: '200px', fontSize: '13px' }}>{rap.resume}</td>
-                                            <td><StatusBadge status={rap.resultat} /></td>
-                                            <td>
-                                                <span className={`badge ${rap.estApprouve ? 'bg-primary text-primary' : 'bg-warning text-warning'} bg-opacity-10 fw-bold px-2 py-1 rounded-1`}>
-                                                    {rap.estApprouve ? 'APPROUVÉ' : 'EN ATTENTE'}
-                                                </span>
-                                            </td>
-                                            <td className="text-end px-4">
-                                                <button className="btn btn-sm btn-light border text-dark fw-medium me-2" onClick={() => handleViewDetails(rap)}>Inspection</button>
-                                                <button className="btn btn-sm btn-dark fw-medium" onClick={() => handleDownloadPDF(rap.intervention?.idIntervention)}>Exporter</button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        )}
-                    </div>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                        <thead>
+                            <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
+                                <th style={{ padding: '12px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Référence</th>
+                                <th style={{ padding: '12px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Date</th>
+                                <th style={{ padding: '12px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Résumé</th>
+                                <th style={{ padding: '12px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Diagnostic</th>
+                                <th style={{ padding: '12px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase' }}>Validation</th>
+                                <th style={{ padding: '12px 24px', fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {loading ? (
+                                <tr><td colSpan="6" style={{ padding: '32px', textAlign: 'center', color: '#6b7280', fontSize: '14px' }}>Chargement...</td></tr>
+                            ) : rapportsFiltres.map(rap => (
+                                <tr key={rap.idRapport} style={{ borderBottom: '1px solid #f3f4f6' }}>
+                                    <td style={{ padding: '16px 24px', fontSize: '13px', fontWeight: 600, color: '#111827' }}>RPT-{rap.idRapport}</td>
+                                    <td style={{ padding: '16px 24px', fontSize: '13px', color: '#6b7280' }}>
+                                        {new Date(rap.dateRapport).toLocaleDateString('fr-FR')}
+                                    </td>
+                                    <td style={{ padding: '16px 24px', fontSize: '13px', color: '#374151', maxWidth: '200px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{rap.resume}</td>
+                                    <td style={{ padding: '16px 24px' }}><StatusBadge status={rap.resultat} /></td>
+                                    <td style={{ padding: '16px 24px' }}>
+                                        <span style={{ background: rap.estApprouve ? '#eff6ff' : '#fffbeb', color: rap.estApprouve ? '#1d4ed8' : '#b45309', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 600 }}>
+                                            {rap.estApprouve ? 'APPROUVÉ' : 'EN ATTENTE'}
+                                        </span>
+                                    </td>
+                                    <td style={{ padding: '16px 24px', textAlign: 'right' }}>
+                                        <button onClick={() => setSelectedRapport(rap)} style={{ background: '#f3f4f6', color: '#4b5563', border: '1px solid #e5e7eb', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', marginRight: '8px' }}>Inspection</button>
+                                        <button onClick={() => handleDownloadPDF(rap.intervention?.idIntervention)} style={{ background: '#111827', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 500, cursor: 'pointer' }}>Exporter</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            {/* Modal conservé sans altération */}
-            {isViewModalOpen && selectedRapport && (
-                <div className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1050 }}>
-                    <div className="card border-0 shadow" style={{ width: '600px', borderRadius: '8px', overflow: 'hidden' }}>
-                        <div className="card-header bg-dark text-white border-0 px-4 py-3 d-flex justify-content-between align-items-center">
-                            <h5 className="m-0 fw-medium" style={{ fontSize: '15px' }}>Dossier RPT-{selectedRapport.idRapport}</h5>
-                            <button type="button" className="btn-close btn-close-white" onClick={handleCloseModal}></button>
+            {/* Modale d'inspection */}
+            {selectedRapport && (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(17, 24, 39, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1050 }}>
+                    <div style={{ background: '#fff', width: '600px', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }}>
+                        <div style={{ padding: '20px 24px', background: '#111827', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: '#fff' }}>Dossier RPT-{selectedRapport.idRapport}</h3>
+                            <button onClick={() => setSelectedRapport(null)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#9ca3af' }}>×</button>
                         </div>
-                        <div className="card-body p-4 bg-white">
-                            {/* Données d'audit standardisées */}
-                            <div className="row mb-4">
-                                <div className="col-6">
-                                    <p className="text-muted mb-1 text-uppercase fw-bold" style={{ fontSize: '10px' }}>Intervention liée</p>
-                                    <p className="fw-medium text-dark m-0" style={{ fontSize: '13px' }}>INT-{selectedRapport.intervention?.idIntervention}</p>
+                        <div style={{ padding: '24px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
+                                <div>
+                                    <p style={{ fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', marginBottom: '4px' }}>Intervention liée</p>
+                                    <p style={{ fontSize: '14px', fontWeight: 500, color: '#111827', margin: 0 }}>INT-{selectedRapport.intervention?.idIntervention}</p>
                                 </div>
-                                <div className="col-6">
-                                    <p className="text-muted mb-1 text-uppercase fw-bold" style={{ fontSize: '10px' }}>Exécution</p>
-                                    <p className="fw-medium text-dark m-0" style={{ fontSize: '13px' }}>{selectedRapport.dureeMinutes} minutes</p>
+                                <div>
+                                    <p style={{ fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', marginBottom: '4px' }}>Temps d'exécution</p>
+                                    <p style={{ fontSize: '14px', fontWeight: 500, color: '#111827', margin: 0 }}>{selectedRapport.dureeMinutes} minutes</p>
                                 </div>
                             </div>
-                            <div className="mb-4">
-                                <p className="text-muted mb-1 text-uppercase fw-bold" style={{ fontSize: '10px' }}>Relevé technique</p>
-                                <p className="bg-light p-3 border-1 rounded-1 m-0 text-dark" style={{ fontSize: '13px', whiteSpace: 'pre-wrap' }}>
+                            <div>
+                                <p style={{ fontSize: '11px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', marginBottom: '8px' }}>Relevé technique détaillé</p>
+                                <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '16px', fontSize: '13px', color: '#374151', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
                                     {selectedRapport.actionsRealisees}
-                                </p>
+                                </div>
                             </div>
                         </div>
-                        <div className="card-footer bg-light border-top px-4 py-3 d-flex justify-content-end gap-2">
-                            <button type="button" className="btn btn-light border fw-medium" onClick={handleCloseModal}>Clôturer la vue</button>
+                        <div style={{ padding: '16px 24px', borderTop: '1px solid #e5e7eb', background: '#fafafa', display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                            <button onClick={() => setSelectedRapport(null)} style={{ padding: '10px 16px', border: '1px solid #d1d5db', background: '#fff', borderRadius: '6px', fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>Fermer</button>
                             {!selectedRapport.estApprouve && (
-                                <button type="button" className="btn btn-primary fw-medium" onClick={() => handleApprove(selectedRapport.idRapport)}>Apposition de signature</button>
+                                <button onClick={() => handleApprove(selectedRapport.idRapport)} style={{ padding: '10px 16px', border: 'none', background: '#2563eb', color: '#fff', borderRadius: '6px', fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>
+                                    Approuver ce rapport
+                                </button>
                             )}
                         </div>
                     </div>
