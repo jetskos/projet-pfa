@@ -14,4 +14,6 @@ public interface DemandeRepository extends JpaRepository<Demande, Long> {
 
     // Permet à un employé de voir son historique
     List<Demande> findByDemandeur_IdUtilisateur(Long idDemandeur);
+
+    boolean existsByDemandeur_IdUtilisateur(Long id);
 }

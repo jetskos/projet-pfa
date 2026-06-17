@@ -1,4 +1,4 @@
-package chargeur.backend.Dto;
+package chargeur.backend.Dto.Rapport;
 
 import lombok.Builder;
 import lombok.Data;

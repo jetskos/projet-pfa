@@ -13,4 +13,5 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     // Récupère tout l'historique des notifications d'un utilisateur
     List<Notification> findByDestinataire_IdUtilisateurOrderByDateEnvoiDesc(Long idUtilisateur);
+
 }

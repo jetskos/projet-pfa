@@ -20,4 +20,5 @@ public class PieceRechange {
 
     // Gérer la quantité en stock
     private Integer quantiteEnStock = 0;
+
 }

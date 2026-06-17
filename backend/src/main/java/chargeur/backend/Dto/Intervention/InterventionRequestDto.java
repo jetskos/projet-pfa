@@ -1,4 +1,4 @@
-package chargeur.backend.Dto;
+package chargeur.backend.Dto.Intervention;
 
 import lombok.Data;
 import java.time.LocalDateTime;

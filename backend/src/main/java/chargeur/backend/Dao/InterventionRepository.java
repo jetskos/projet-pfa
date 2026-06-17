@@ -14,4 +14,7 @@ public interface InterventionRepository extends JpaRepository<Intervention, Long
 
     // Pour le tableau de bord du responsable (voir ce qui est en cours)
     List<Intervention> findByStatut(StatutIntervention statut);
+
+    //Compter les interventions actives d'un technicien
+    long countByTechnicien_IdUtilisateurAndStatut(Long idTechnicien, StatutIntervention statut);
 }

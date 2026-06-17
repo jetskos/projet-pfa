@@ -36,11 +36,10 @@ public abstract class Utilisateur implements UserDetails {
     // =========================================================
     // MÉTHODES DE L'INTERFACE UserDetails (SPRING SECURITY)
     // =========================================================
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Transforme votre Enum TypeRole en "ROLE_DEMANDEUR", "ROLE_TECHNICIEN", etc.
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        // Transforme ton TypeRole (ex: "ADMINISTRATEUR") en une "Autorité" comprise par Spring
+        return List.of(new SimpleGrantedAuthority(this.role.name()));
     }
 
     @Override
@@ -72,4 +71,5 @@ public abstract class Utilisateur implements UserDetails {
     public boolean isEnabled() {
         return true; // Le compte est actif par défaut
     }
+
 }

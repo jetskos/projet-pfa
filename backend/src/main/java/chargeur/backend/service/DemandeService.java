@@ -6,7 +6,9 @@ import chargeur.backend.Dao.UtilisateurRepository;
 import chargeur.backend.Model.Demande.Demande;
 import chargeur.backend.Model.Users.Demandeur;
 import chargeur.backend.Model.Demande.Equipement;
+import chargeur.backend.Model.Users.Utilisateur;
 import chargeur.backend.enums.StatutDemande;
+import chargeur.backend.enums.TypeRole;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,35 +29,41 @@ public class DemandeService {
     @Autowired
     private UtilisateurRepository utilisateurRepository;
 
+    // INJECTION DU SERVICE DE NOTIFICATION
+    @Autowired
+    private NotificationService notificationService;
+
     public Demande creerDemande(Long idDemandeur, Long idEquipement, String description) {
-        // 1. Basic Validation
         if (description == null || description.trim().isEmpty()) {
             throw new IllegalArgumentException("La description de la panne est obligatoire.");
         }
-        // 2. Business Validation: Ensure the equipment and the user actually exist in the DB
         Equipement equipement = equipementRepository.findById(idEquipement)
                 .orElseThrow(() -> new IllegalArgumentException("Équipement introuvable avec l'ID : " + idEquipement));
 
-        // Note: We cast to Demandeur because we specifically need the employee making the request
         Demandeur demandeur = (Demandeur) utilisateurRepository.findById(idDemandeur)
                 .orElseThrow(() -> new IllegalArgumentException("Demandeur introuvable avec l'ID : " + idDemandeur));
-        // 3. Apply Business Rules
+
         Demande nouvelleDemande = new Demande();
         nouvelleDemande.setDescription(description);
         nouvelleDemande.setEquipement(equipement);
         nouvelleDemande.setDemandeur(demandeur);
-
-        // The system automatically stamps the date and forces the status to NOUVEAU
         nouvelleDemande.setDateDemande(LocalDateTime.now());
         nouvelleDemande.setStatut(StatutDemande.NOUVEAU);
 
-        // 4. Save to Database
-        return demandeRepository.save(nouvelleDemande);
+        Demande savedDemande = demandeRepository.save(nouvelleDemande);
+
+        // DÉCLENCHEUR : On alerte tous les responsables
+        List<Utilisateur> responsables = utilisateurRepository.findByRole(TypeRole.RESPONSABLE);
+        for (Utilisateur resp : responsables) {
+            notificationService.envoyerNotification(
+                    resp,
+                    "Nouvelle demande (TKT-" + savedDemande.getIdDemande() + ") signalée par " + demandeur.getNom() + " " + demandeur.getPrenom() + "."
+            );
+        }
+
+        return savedDemande;
     }
 
-    /**
-     * Fetching data for the Responsable dashboard
-     */
     public List<Demande> obtenirToutesLesDemandes() {
         return demandeRepository.findAll();
     }
@@ -64,9 +72,6 @@ public class DemandeService {
         return demandeRepository.findByStatut(statut);
     }
 
-    /**
-     * Fetching a single specific request (and throwing an error if it doesn't exist)
-     */
     public Demande obtenirDemandeParId(Long id) {
         return demandeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Demande introuvable avec l'ID : " + id));
@@ -79,27 +84,16 @@ public class DemandeService {
         return demandeRepository.findByDemandeur_IdUtilisateur(idDemandeur);
     }
 
-    /**
-     * Updating the status of an existing request
-     */
     public Demande mettreAJourStatut(Long idDemande, StatutDemande nouveauStatut) {
-        // This is a great practice to avoid writing the same error-checking code twice.
         Demande demande = obtenirDemandeParId(idDemande);
         demande.setStatut(nouveauStatut);
-        // Save automatically acts as an update because the Demande already has an ID
         return demandeRepository.save(demande);
     }
 
-    /**
-     * Deleting a request
-     */
     public void supprimerDemande(Long idDemande) {
-        // First, check if it actually exists to prevent database errors
         if (!demandeRepository.existsById(idDemande)) {
             throw new IllegalArgumentException("Impossible de supprimer : Demande introuvable avec l'ID : " + idDemande);
         }
-
         demandeRepository.deleteById(idDemande);
     }
-
 }

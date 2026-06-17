@@ -12,4 +12,5 @@ import java.util.Optional;
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> {
     Optional<Utilisateur> findByEmail(String email);
     List<Utilisateur> findByRole(TypeRole role);
+    void deleteById(Long id);
 }

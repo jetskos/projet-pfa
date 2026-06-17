@@ -1,4 +1,4 @@
-package chargeur.backend.Dto;
+package chargeur.backend.Dto.Rapport;
 
 import lombok.Data;
 import java.util.List;

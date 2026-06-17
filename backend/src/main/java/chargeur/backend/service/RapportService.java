@@ -3,8 +3,8 @@ package chargeur.backend.service;
 import chargeur.backend.Dao.InterventionRepository;
 import chargeur.backend.Dao.PieceRechangeRepository;
 import chargeur.backend.Dao.RapportRepository;
-import chargeur.backend.Dto.RapportRequestDto;
-import chargeur.backend.Dto.RapportResponseDto;
+import chargeur.backend.Dto.Rapport.RapportRequestDto;
+import chargeur.backend.Dto.Rapport.RapportResponseDto;
 import chargeur.backend.Model.Intervention.Intervention;
 import chargeur.backend.Model.Intervention.PieceRechange;
 import chargeur.backend.Model.Rapport;
@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,19 +25,19 @@ public class RapportService {
     private final InterventionRepository interventionRepository;
     private final PieceRechangeRepository pieceRepository;
 
+    // INJECTION DU SERVICE DE NOTIFICATION
+    private final NotificationService notificationService;
+
     @Transactional
     public RapportResponseDto soumettreRapport(RapportRequestDto dto) {
 
-        // 1. VÉRIFICATION DE SÉCURITÉ : Empêcher le doublon avant l'insertion
         if (rapportRepository.existsByIntervention_IdIntervention(dto.getIdIntervention())) {
             throw new RuntimeException("Un rapport existe déjà pour cette intervention.");
         }
 
-        // 2. Récupération de l'intervention
         Intervention intervention = interventionRepository.findById(dto.getIdIntervention())
                 .orElseThrow(() -> new RuntimeException("Intervention introuvable"));
 
-        // 3. Création du rapport
         Rapport rapport = new Rapport();
         rapport.setIntervention(intervention);
         rapport.setDateRapport(LocalDateTime.now());
@@ -48,7 +47,6 @@ public class RapportService {
         rapport.setObservations(dto.getObservations());
         rapport.setResultat(dto.getResultat());
 
-        // 4. Gestion du stock
         List<PieceRechange> piecesUtilisees = new ArrayList<>();
         if (dto.getIdsPiecesConsommees() != null) {
             for (Long idPiece : dto.getIdsPiecesConsommees()) {
@@ -65,11 +63,21 @@ public class RapportService {
         }
         rapport.setPiecesConsommees(piecesUtilisees);
 
-        // 5. Clôture
         intervention.setStatut(StatutIntervention.TERMINE);
         interventionRepository.save(intervention);
 
         Rapport savedRapport = rapportRepository.save(rapport);
+
+        // --- DÉCLENCHEURS : AVERTIR DEMANDEUR & RESPONSABLE ---
+        notificationService.envoyerNotification(
+                intervention.getDemande().getDemandeur(),
+                "Votre incident sur l'équipement '" + intervention.getDemande().getEquipement().getNom() + "' est résolu."
+        );
+
+        notificationService.envoyerNotification(
+                intervention.getResponsable(),
+                "Le technicien " + intervention.getTechnicien().getNom() + " a soumis le rapport de clôture pour l'intervention INT-" + intervention.getIdIntervention() + "."
+        );
 
         return RapportResponseDto.builder()
                 .idRapport(savedRapport.getIdRapport())
@@ -81,13 +89,12 @@ public class RapportService {
     public List<Rapport> getAllRapports() {
         return rapportRepository.findAll();
     }
+
     @Transactional
     public void approuverRapport(Long idRapport) {
         Rapport rapport = rapportRepository.findById(idRapport)
                 .orElseThrow(() -> new RuntimeException("Rapport introuvable avec l'ID : " + idRapport));
 
-        // Utilisation de Boolean.TRUE.equals() pour éviter le NullPointerException
-        // si la valeur en base de données est NULL pour les anciens enregistrements.
         if (Boolean.TRUE.equals(rapport.getEstApprouve())) {
             throw new RuntimeException("Ce rapport a déjà été approuvé.");
         }
