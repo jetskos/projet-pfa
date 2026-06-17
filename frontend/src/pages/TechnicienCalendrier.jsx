@@ -81,14 +81,15 @@ export default function TechnicienCalendrier() {
                 .rbc-toolbar button:hover { background-color: #f9fafb; }
             `}</style>
 
-            <NavBar 
-                utilisateur={userName} role={userRole} homeLink="/technicien"
-                liens={[
-                    { nom: "Mes missions", path: "/technicien" },
-                    { nom: "Calendrier", path: "/technicien/calendrier" },
-                    { nom: "Inventaire Magasin", path: "/technicien/inventaire" }
-                ]}
-            />
+          <NavBar 
+    utilisateur={userName} role={userRole} homeLink="/technicien"
+    liens={[
+        { nom: "Accueil", path: "/technicien" },
+        { nom: "Mes Missions", path: "/technicien/missions" },
+        { nom: "Calendrier", path: "/technicien/calendrier" },
+        { nom: "Inventaire", path: "/technicien/inventaire" }
+    ]}
+/>
 
             <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
                 <div style={{ marginBottom: '32px' }}>

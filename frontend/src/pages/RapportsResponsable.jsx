@@ -65,15 +65,16 @@ export default function RapportsResponsable() {
 
     return (
         <div style={{ minHeight: '100vh', background: '#fafafa', fontFamily: "'Inter', system-ui, sans-serif" }}>
-            <NavBar 
-                utilisateur={userName} role={userRole} homeLink="/responsable"
-                liens={[
-                    { nom: "Supervision", path: "/responsable" },
-                    { nom: "Parc Informatique", path: "/responsable/parc" },
-                    { nom: "Préventif", path: "/responsable/preventif" },
-                    { nom: "Rapports", path: "/responsable/rapports" }
-                ]}
-            />
+           <NavBar 
+    utilisateur={userName} role={userRole} homeLink="/responsable"
+    liens={[
+        { nom: "Accueil", path: "/responsable" },
+        { nom: "Supervision", path: "/responsable/supervision" },
+        { nom: "Parc Informatique", path: "/responsable/parc" },
+        { nom: "Préventif", path: "/responsable/preventif" },
+        { nom: "Rapports", path: "/responsable/rapports" }
+    ]}
+/>
 
             <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '32px' }}>

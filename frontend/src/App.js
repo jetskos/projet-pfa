@@ -4,65 +4,67 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 // Composants globaux
 import Login from './pages/Login';
 import GuardedRoute from './components/GuardedRoute';
+import PageNotifications from './pages/PageNotifications';
 
-// Pages Demandeur
-import DashboardDemandeur from './pages/DashboardDemandeur';
-
-// Pages Technicien
-import TechnicienDashboard from './pages/TechnicienDashboard';
-import TechnicienCalendrier from './pages/TechnicienCalendrier';
-import InventaireTechnicien from './pages/InventaireTechnicien';
+// Pages Administrateur
+import DashboardAdmin from './pages/DashboardAdmin';
+import GestionUtilisateurs from './pages/GestionUtilisateurs';
+import ParametresSysteme from './pages/ParametresSysteme';
 
 // Pages Responsable
+import WelcomeResponsable from './pages/WelcomeResponsable';
 import DashboardResponsable from './pages/DashboardResponsable';
 import ParcInformatique from './pages/ParcInformatique';
 import RapportsResponsable from './pages/RapportsResponsable';
 import MaintenancePreventive from './pages/MaintenancePreventive';
+
+// Pages Technicien
+import WelcomeTechnicien from './pages/WelcomeTechnicien';
+import TechnicienDashboard from './pages/TechnicienDashboard';
+import InventaireTechnicien from './pages/InventaireTechnicien';
+import TechnicienCalendrier from './pages/TechnicienCalendrier';
+
+// Pages Demandeur
+import WelcomeDemandeur from './pages/WelcomeDemandeur';
+import DashboardDemandeur from './pages/DashboardDemandeur';
 import SuiviDemandeur from './pages/SuiviDemandeur';
 
 function App() {
   return (
     <Router>
       <Routes>
-        {/* Page de connexion */}
+        {/* 1. AUTHENTIFICATION */}
         <Route path="/login" element={<Login />} />
-        
-        {/* Routes Demandeur */}
-        <Route path="/demandeur" element={
-            <GuardedRoute><DashboardDemandeur /></GuardedRoute>
-        } />
+        <Route path="/" element={<Navigate to="/login" replace />} />
 
-        {/* Routes Technicien */}
-        <Route path="/technicien" element={
-            <GuardedRoute><TechnicienDashboard /></GuardedRoute>
-        } />
-        <Route path="/technicien/calendrier" element={
-            <GuardedRoute><TechnicienCalendrier /></GuardedRoute>
-        } />
-        <Route path="/technicien/inventaire" element={
-            <GuardedRoute><InventaireTechnicien /></GuardedRoute>
-        } />
+        {/* 2. ADMINISTRATEUR */}
+        <Route path="/admin" element={<GuardedRoute><DashboardAdmin /></GuardedRoute>} />
+        <Route path="/admin/utilisateurs" element={<GuardedRoute><GestionUtilisateurs /></GuardedRoute>} />
+        <Route path="/admin/systeme" element={<GuardedRoute><ParametresSysteme /></GuardedRoute>} />
 
-        {/* Routes Responsable */}
-        <Route path="/responsable" element={
-            <GuardedRoute><DashboardResponsable /></GuardedRoute>
-        } />
-        <Route path="/responsable/parc" element={
-            <GuardedRoute><ParcInformatique /></GuardedRoute>
-        } />
-        <Route path="/responsable/rapports" element={
-            <GuardedRoute><RapportsResponsable /></GuardedRoute>
-        } />
-        <Route path="/responsable/preventif" element={
-            <GuardedRoute><MaintenancePreventive /></GuardedRoute>
-        } />
-        <Route path="/demandeur/historique" element={
-            <GuardedRoute><SuiviDemandeur /></GuardedRoute>
-        } />
-        
+        {/* 3. RESPONSABLE */}
+        <Route path="/responsable" element={<GuardedRoute><WelcomeResponsable /></GuardedRoute>} />
+        <Route path="/responsable/supervision" element={<GuardedRoute><DashboardResponsable /></GuardedRoute>} />
+        <Route path="/responsable/parc" element={<GuardedRoute><ParcInformatique /></GuardedRoute>} />
+        <Route path="/responsable/rapports" element={<GuardedRoute><RapportsResponsable /></GuardedRoute>} />
+        <Route path="/responsable/preventif" element={<GuardedRoute><MaintenancePreventive /></GuardedRoute>} />
 
-        {/* Redirection si la page n'existe pas */}
-        <Route path="*" element={<Navigate to="/login" />} />
+        {/* 4. TECHNICIEN */}
+        <Route path="/technicien" element={<GuardedRoute><WelcomeTechnicien /></GuardedRoute>} />
+        <Route path="/technicien/missions" element={<GuardedRoute><TechnicienDashboard /></GuardedRoute>} />
+        <Route path="/technicien/inventaire" element={<GuardedRoute><InventaireTechnicien /></GuardedRoute>} />
+        <Route path="/technicien/calendrier" element={<GuardedRoute><TechnicienCalendrier /></GuardedRoute>} />
+
+        {/* 5. DEMANDEUR */}
+        <Route path="/demandeur" element={<GuardedRoute><WelcomeDemandeur /></GuardedRoute>} />
+        <Route path="/demandeur/nouveau" element={<GuardedRoute><DashboardDemandeur /></GuardedRoute>} />
+        <Route path="/demandeur/suivi" element={<GuardedRoute><SuiviDemandeur /></GuardedRoute>} />
+
+        {/* 6. GLOBALES */}
+        <Route path="/notifications" element={<GuardedRoute><PageNotifications /></GuardedRoute>} />
+
+        {/* 7. FALLBACK (Si URL inconnue) */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </Router>
   );

@@ -18,7 +18,6 @@ export default function TechnicienDashboard() {
     const fetchMissions = async () => {
         try {
             const response = await api.get(`/interventions/mes-missions/${userId}`);
-            // Trier pour avoir les tâches en cours en premier
             const sortedMissions = response.data.sort((a, b) => {
                 if (a.statutIntervention !== 'TERMINE' && b.statutIntervention === 'TERMINE') return -1;
                 if (a.statutIntervention === 'TERMINE' && b.statutIntervention !== 'TERMINE') return 1;
@@ -50,16 +49,15 @@ export default function TechnicienDashboard() {
 
     return (
         <div style={{ minHeight: '100vh', background: '#fafafa', fontFamily: "'Inter', system-ui, sans-serif" }}>
-            <NavBar 
-                utilisateur={userName} 
-                role={userRole} 
-                homeLink="/technicien"
-                liens={[
-                    { nom: "Mes missions", path: "/technicien" },
-                    { nom: "Calendrier", path: "/technicien/calendrier" },
-                    { nom: "Inventaire Magasin", path: "/technicien/inventaire" }
-                ]}
-            />
+         <NavBar 
+    utilisateur={userName} role={userRole} homeLink="/technicien"
+    liens={[
+        { nom: "Accueil", path: "/technicien" },
+        { nom: "Mes Missions", path: "/technicien/missions" },
+        { nom: "Calendrier", path: "/technicien/calendrier" },
+        { nom: "Inventaire", path: "/technicien/inventaire" }
+    ]}
+/>
 
             <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
                 <ToastAlert message={toastMessage} type="success" />

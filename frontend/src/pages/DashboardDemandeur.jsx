@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import NavBar from '../components/NavBar';
-import PageHeader from '../components/PageHeader';
 import ToastAlert from '../components/ToastAlert';
 
 export default function DashboardDemandeur() {
@@ -14,8 +13,8 @@ export default function DashboardDemandeur() {
     const [toastMessage, setToastMessage] = useState('');
     const [erreur, setErreur] = useState('');
 
-    const userName = localStorage.getItem('user_name') || 'Utilisateur';
-    const userRole = localStorage.getItem('user_role') || 'Département Informatique';
+    const userName = localStorage.getItem('user_name') || 'Employé';
+    const userRole = localStorage.getItem('user_role') || 'Demandeur';
 
     useEffect(() => {
         const fetchEquipements = async () => {
@@ -41,7 +40,6 @@ export default function DashboardDemandeur() {
         setIsSubmitting(true);
         setToastMessage('');
         setErreur('');
-
         const userIdConnecte = localStorage.getItem('user_id');
 
         try {
@@ -50,12 +48,10 @@ export default function DashboardDemandeur() {
                 idEquipement: parseInt(idEquipement),
                 description: description
             });
-            
             setToastMessage("Le ticket a été enregistré et transmis au support technique.");
             setDescription('');
             setIdEquipement('');
             setRecherche(''); 
-            
             setTimeout(() => setToastMessage(''), 5000);
         } catch (error) {
             console.error("Erreur:", error);
@@ -66,97 +62,83 @@ export default function DashboardDemandeur() {
     };
 
     return (
-        <div className="bg-light" style={{ minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif' }}>
+        <div style={{ minHeight: '100vh', background: '#fafafa', fontFamily: "'Inter', system-ui, sans-serif" }}>
             <NavBar 
-                utilisateur={userName} 
-                role={userRole} 
-                homeLink="/demandeur"
+                utilisateur={userName} role={userRole} homeLink="/demandeur"
                 liens={[
-                    { nom: "Nouveau Ticket", path: "/demandeur", active: true },
-                    { nom: "Historique & Suivi", path: "/demandeur/historique" }
+                    { nom: "Accueil", path: "/demandeur" },
+                    { nom: "Nouveau Ticket", path: "/demandeur/nouveau" },
+                    { nom: "Mes Réclamations", path: "/demandeur/suivi" }
                 ]}
             />
 
-            <div className="container py-5">
-                <div className="row justify-content-center">
-                    <div className="col-lg-8">
-                        
-                        <div className="mb-4 text-center">
-                            <h2 className="fw-bolder text-dark">Déclaration d'incident</h2>
-                            <p className="text-muted">Renseignez les détails techniques pour solliciter une intervention.</p>
-                        </div>
+            <div style={{ maxWidth: '800px', margin: '0 auto', padding: '40px 20px' }}>
+                <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+                    <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#111827', margin: '0 0 8px 0' }}>Déclaration d'incident</h1>
+                    <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>Renseignez les détails techniques pour solliciter une intervention.</p>
+                </div>
 
-                        <ToastAlert message={toastMessage} type="success" />
+                <ToastAlert message={toastMessage} type="success" />
 
-                        {erreur && (
-                            <div className="alert alert-danger border-0 rounded-2 p-3 mb-4 fw-medium">{erreur}</div>
-                        )}
-
-                        <div className="card border-0 shadow-sm rounded-2">
-                            <div className="card-body p-5">
-                                <form onSubmit={handleSubmit}>
-                                    <div className="mb-4">
-                                        <label className="form-label text-muted fw-bold" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                            1. Identification de l'équipement
-                                        </label>
-                                        
-                                        <div className="mb-2">
-                                            <input 
-                                                type="text" 
-                                                className="form-control bg-light border-1 py-2" 
-                                                placeholder="Rechercher par désignation ou référence..." 
-                                                value={recherche}
-                                                onChange={(e) => setRecherche(e.target.value)}
-                                                style={{ fontSize: '13px' }}
-                                            />
-                                        </div>
-
-                                        <select 
-                                            className="form-select bg-light border-1" 
-                                            value={idEquipement} 
-                                            onChange={(e) => setIdEquipement(e.target.value)}
-                                            required
-                                            style={{ fontSize: '13px' }}
-                                            size={recherche ? 4 : 1}
-                                        >
-                                            <option value="">-- Sélectionner l'équipement cible --</option>
-                                            {equipementsFiltres.map(eq => (
-                                                <option key={eq.idEquipement} value={eq.idEquipement}>
-                                                    {eq.nom} - Réf: {eq.reference} ({eq.localisation})
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="mb-5 mt-4">
-                                        <label className="form-label text-muted fw-bold" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                            2. Description de l'anomalie
-                                        </label>
-                                        <textarea 
-                                            className="form-control bg-light border-1 p-3" 
-                                            rows="5" 
-                                            placeholder="Détaillez le comportement inattendu, les messages d'erreur ou les symptômes matériels..."
-                                            value={description}
-                                            onChange={(e) => setDescription(e.target.value)}
-                                            required
-                                            style={{ fontSize: '13px', resize: 'none' }}
-                                        ></textarea>
-                                    </div>
-
-                                    <div className="text-end border-top pt-4">
-                                        <button 
-                                            type="submit" 
-                                            className="btn btn-dark fw-medium px-5 rounded-1 shadow-sm"
-                                            disabled={isSubmitting || !idEquipement}
-                                        >
-                                            {isSubmitting ? "Traitement..." : "Soumettre la déclaration"}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-
+                {erreur && (
+                    <div style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 500, marginBottom: '24px' }}>
+                        {erreur}
                     </div>
+                )}
+
+                <div style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #e5e7eb', padding: '32px' }}>
+                    <form onSubmit={handleSubmit}>
+                        <div style={{ marginBottom: '24px' }}>
+                            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px' }}>
+                                1. Identification de l'équipement
+                            </label>
+                            <input 
+                                type="text" 
+                                placeholder="Rechercher par désignation ou référence..." 
+                                value={recherche}
+                                onChange={(e) => setRecherche(e.target.value)}
+                                style={{ width: '100%', padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '13px', outline: 'none', marginBottom: '12px', background: '#f9fafb' }}
+                            />
+                            <select 
+                                value={idEquipement} 
+                                onChange={(e) => setIdEquipement(e.target.value)}
+                                required
+                                style={{ width: '100%', padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '13px', outline: 'none', background: '#fff' }}
+                                size={recherche ? 4 : 1}
+                            >
+                                <option value="">-- Sélectionner l'équipement cible --</option>
+                                {equipementsFiltres.map(eq => (
+                                    <option key={eq.idEquipement} value={eq.idEquipement}>
+                                        {eq.nom} - Réf: {eq.reference} ({eq.localisation})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div style={{ marginBottom: '32px' }}>
+                            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px' }}>
+                                2. Description de l'anomalie
+                            </label>
+                            <textarea 
+                                rows="5" 
+                                placeholder="Détaillez le comportement inattendu, les messages d'erreur ou les symptômes matériels..."
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                required
+                                style={{ width: '100%', padding: '12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '13px', outline: 'none', resize: 'none', background: '#f9fafb' }}
+                            ></textarea>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #e5e7eb', paddingTop: '24px' }}>
+                            <button 
+                                type="submit" 
+                                disabled={isSubmitting || !idEquipement}
+                                style={{ background: '#111827', color: '#fff', border: 'none', padding: '12px 24px', borderRadius: '6px', fontSize: '14px', fontWeight: 500, cursor: (isSubmitting || !idEquipement) ? 'not-allowed' : 'pointer', opacity: (isSubmitting || !idEquipement) ? 0.7 : 1 }}
+                            >
+                                {isSubmitting ? "Traitement en cours..." : "Soumettre la déclaration"}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

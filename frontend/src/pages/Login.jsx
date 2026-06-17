@@ -45,6 +45,7 @@ export default function Login() {
       if (tokenRole.includes('RESPONSABLE')) displayRole = "Responsable Maintenance";
       else if (tokenRole.includes('TECHNICIEN')) displayRole = "Technicien Support";
       else if (tokenRole.includes('DEMANDEUR')) displayRole = "Demandeur";
+      else if (tokenRole.includes('ADMINISTRATEUR')) displayRole = "Administrateur";
 
       localStorage.setItem('jwt_token', token);
       localStorage.setItem('user_id', userId);
@@ -54,6 +55,7 @@ export default function Login() {
       if (tokenRole.includes('DEMANDEUR'))    navigate('/demandeur');
       else if (tokenRole.includes('RESPONSABLE')) navigate('/responsable');
       else if (tokenRole.includes('TECHNICIEN'))  navigate('/technicien');
+      else if (tokenRole.includes('ADMINISTRATEUR')) navigate('/admin');
       else navigate('/login');
     } catch {
       setErreur('Email ou mot de passe incorrect.');
