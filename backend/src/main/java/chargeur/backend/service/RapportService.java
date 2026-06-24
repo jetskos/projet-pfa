@@ -1,13 +1,16 @@
 package chargeur.backend.service;
 
+import chargeur.backend.Dao.DemandeRepository;
 import chargeur.backend.Dao.InterventionRepository;
 import chargeur.backend.Dao.PieceRechangeRepository;
 import chargeur.backend.Dao.RapportRepository;
 import chargeur.backend.Dto.Rapport.RapportRequestDto;
 import chargeur.backend.Dto.Rapport.RapportResponseDto;
+import chargeur.backend.Model.Demande.Demande;
 import chargeur.backend.Model.Intervention.Intervention;
 import chargeur.backend.Model.Intervention.PieceRechange;
 import chargeur.backend.Model.Rapport;
+import chargeur.backend.enums.StatutDemande;
 import chargeur.backend.enums.StatutIntervention;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,8 +27,8 @@ public class RapportService {
     private final RapportRepository rapportRepository;
     private final InterventionRepository interventionRepository;
     private final PieceRechangeRepository pieceRepository;
+    private final DemandeRepository demandeRepository;
 
-    // INJECTION DU SERVICE DE NOTIFICATION
     private final NotificationService notificationService;
 
     @Transactional
@@ -69,10 +72,14 @@ public class RapportService {
         Rapport savedRapport = rapportRepository.save(rapport);
 
         // --- DÉCLENCHEURS : AVERTIR DEMANDEUR & RESPONSABLE ---
-        notificationService.envoyerNotification(
-                intervention.getDemande().getDemandeur(),
-                "Votre incident sur l'équipement '" + intervention.getDemande().getEquipement().getNom() + "' est résolu."
-        );
+
+        //  On vérifie si c'est une intervention corrective (avec demande) pour éviter un NullPointerException
+        if (intervention.getDemande() != null) {
+            notificationService.envoyerNotification(
+                    intervention.getDemande().getDemandeur(),
+                    "Votre incident sur l'équipement '" + intervention.getDemande().getEquipement().getNom() + "' est résolu."
+            );
+        }
 
         notificationService.envoyerNotification(
                 intervention.getResponsable(),
@@ -99,7 +106,25 @@ public class RapportService {
             throw new RuntimeException("Ce rapport a déjà été approuvé.");
         }
 
+        // 1. Approuver le rapport
         rapport.setEstApprouve(true);
         rapportRepository.save(rapport);
+
+        // 2. Clôturer la Demande associée (Pour que ton ticket passe en "Terminé" dans React)
+        Intervention intervention = rapport.getIntervention();
+        if (intervention != null && intervention.getDemande() != null) {
+            Demande demande = intervention.getDemande();
+
+            // On met à jour le statut du ticket initial
+            demande.setStatut(StatutDemande.TERMINE);
+
+            demandeRepository.save(demande);
+
+            // Une dernière notification au client pour lui dire que c'est validé
+            notificationService.envoyerNotification(
+                    demande.getDemandeur(),
+                    "Votre ticket TKT-" + demande.getIdDemande() + " a été officiellement clôturé par le Responsable Maintenance."
+            );
+        }
     }
 }

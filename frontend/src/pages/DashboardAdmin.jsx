@@ -41,7 +41,7 @@ export default function DashboardAdmin() {
                 role={userRole} 
                 homeLink="/admin"
                 liens={[
-                    { nom: "Accueil", path: "/responsable" },
+                  
                     { nom: "Vue d'ensemble", path: "/admin", active: true },
                     { nom: "Comptes & Accès", path: "/admin/utilisateurs", active: false },
                     { nom: "Configuration", path: "/admin/systeme", active: false }

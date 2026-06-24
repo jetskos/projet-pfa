@@ -1,6 +1,7 @@
 package chargeur.backend.Model.Intervention;
 
 import chargeur.backend.Model.Demande.Equipement;
+import chargeur.backend.Model.Users.Technicien;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -23,4 +24,8 @@ public class MaintenancePreventive {
     @ManyToOne
     @JoinColumn(name = "id_equipement", nullable = false)
     private Equipement equipement;
+
+    @ManyToOne
+    @JoinColumn(name = "id_technicien", nullable = true)
+    private Technicien technicien;
 }

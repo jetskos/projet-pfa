@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './pages/Login';
 import GuardedRoute from './components/GuardedRoute';
 import PageNotifications from './pages/PageNotifications';
+import Profil from './pages/Profil'; 
 
 // Pages Administrateur
 import DashboardAdmin from './pages/DashboardAdmin';
@@ -62,6 +63,7 @@ function App() {
 
         {/* 6. GLOBALES */}
         <Route path="/notifications" element={<GuardedRoute><PageNotifications /></GuardedRoute>} />
+        <Route path="/profil" element={<GuardedRoute><Profil /></GuardedRoute>} /> {/* <-- NOUVELLE ROUTE */}
 
         {/* 7. FALLBACK (Si URL inconnue) */}
         <Route path="*" element={<Navigate to="/login" replace />} />

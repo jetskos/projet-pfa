@@ -16,4 +16,7 @@ public interface DemandeRepository extends JpaRepository<Demande, Long> {
     List<Demande> findByDemandeur_IdUtilisateur(Long idDemandeur);
 
     boolean existsByDemandeur_IdUtilisateur(Long id);
+
+    long countByDemandeur_IdUtilisateur(Long idDemandeur);
+    long countByStatut(StatutDemande statut);
 }

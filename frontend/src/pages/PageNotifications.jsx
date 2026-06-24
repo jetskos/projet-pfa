@@ -35,7 +35,7 @@ export default function PageNotifications() {
             { nom: "Accueil", path: "/technicien" },
             { nom: "Mes Missions", path: "/technicien/missions" },
             { nom: "Calendrier", path: "/technicien/calendrier" },
-            { nom: "Stock", path: "/technicien/inventaire" }
+            { nom: "inventaire", path: "/technicien/inventaire" }
         ];
     } else {
         homeLink = "/demandeur";

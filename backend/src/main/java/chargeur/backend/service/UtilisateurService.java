@@ -15,6 +15,10 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import chargeur.backend.Dto.ProfilDto;
+import chargeur.backend.Dto.MotDePasseDto;
+import chargeur.backend.enums.StatutDemande;
+import chargeur.backend.enums.StatutIntervention;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,6 +31,53 @@ public class UtilisateurService {
     private final DemandeRepository demandeRepository;
     private final InterventionRepository interventionRepository;
     private final PasswordEncoder passwordEncoder;
+    public ProfilDto getProfilUtilisateur(Long idUtilisateur) {
+        Utilisateur u = utilisateurRepository.findById(idUtilisateur)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        ProfilDto.ProfilDtoBuilder builder = ProfilDto.builder()
+                .idUtilisateur(u.getIdUtilisateur())
+                .nom(u.getNom())
+                .prenom(u.getPrenom())
+                .email(u.getEmail())
+                .role(u.getRole().name());
+
+        if (u instanceof Technicien) {
+            builder.infoSupplementaire(((Technicien) u).getSpecialite());
+            builder.stat1Label("Missions Assignées");
+            builder.stat1Value(interventionRepository.countByTechnicien_IdUtilisateur(idUtilisateur));
+            builder.stat2Label("Missions En Cours");
+            builder.stat2Value(interventionRepository.countByTechnicien_IdUtilisateurAndStatut(idUtilisateur, StatutIntervention.EN_COURS));
+        } else if (u instanceof Demandeur) {
+            builder.infoSupplementaire(((Demandeur) u).getDepartement());
+            builder.stat1Label("Incidents Déclarés");
+            builder.stat1Value(demandeRepository.countByDemandeur_IdUtilisateur(idUtilisateur));
+            builder.stat2Label("Demandes Non Résolues");
+            builder.stat2Value(0); // Valeur indicative pour la UI
+        } else {
+            // Responsable ou Admin
+            builder.infoSupplementaire("Supervision Système");
+            builder.stat1Label("Comptes Utilisateurs");
+            builder.stat1Value(utilisateurRepository.count());
+            builder.stat2Label("Nouvelles Demandes");
+            builder.stat2Value(demandeRepository.countByStatut(StatutDemande.NOUVEAU));
+        }
+
+        return builder.build();
+    }
+
+    @Transactional
+    public void changerMotDePasse(Long idUtilisateur, MotDePasseDto dto) {
+        Utilisateur u = utilisateurRepository.findById(idUtilisateur)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        if (!passwordEncoder.matches(dto.getAncienMdp(), u.getMotDePasse())) {
+            throw new RuntimeException("L'ancien mot de passe est incorrect.");
+        }
+
+        u.setMotDePasse(passwordEncoder.encode(dto.getNouveauMdp()));
+        utilisateurRepository.save(u);
+    }
 
     private UtilisateurDto mapToDto(Utilisateur u) {
         UtilisateurDto dto = new UtilisateurDto();

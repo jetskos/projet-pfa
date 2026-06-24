@@ -9,4 +9,6 @@ public class MaintenancePreventiveRequestDto {
     private String periodicite; // Ex: "MENSUELLE", "ANNUELLE"
     private LocalDate prochaineEcheance;
     private String typeDeControle;
+    private Long idTechnicien;
+
 }

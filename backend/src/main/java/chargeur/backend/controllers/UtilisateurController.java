@@ -1,8 +1,6 @@
 package chargeur.backend.controllers;
 
-import chargeur.backend.Dto.TechnicienDto;
-import chargeur.backend.Dto.UtilisateurDto;
-import chargeur.backend.Dto.UtilisateurRequestDto;
+import chargeur.backend.Dto.*;
 import chargeur.backend.service.UtilisateurService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +15,22 @@ import java.util.List;
 public class UtilisateurController {
 
     private final UtilisateurService utilisateurService;
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/profil/{id}")
+    public ResponseEntity<ProfilDto> getProfil(@PathVariable Long id) {
+        return ResponseEntity.ok(utilisateurService.getProfilUtilisateur(id));
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @PutMapping("/profil/{id}/mot-de-passe")
+    public ResponseEntity<?> changerMotDePasse(@PathVariable Long id, @RequestBody MotDePasseDto request) {
+        try {
+            utilisateurService.changerMotDePasse(id, request);
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 
     @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR')")
     @GetMapping("/techniciens")

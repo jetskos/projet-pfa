@@ -11,4 +11,6 @@ public class InterventionRequestDto {
     private String titre;
     private String priorite; // ex: "HAUTE", "NORMALE" (from your Priorite enum)
     private LocalDateTime datePlanifiee;
+    private Long idMaintenancePreventive;
+    private String typeIntervention;
 }

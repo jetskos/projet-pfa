@@ -24,13 +24,13 @@ public class PieceRechangeController {
     }
 
     // Seul le responsable gère le stock physiquement
-    @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR')")
+    @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR' , 'TECHNICIEN')")
     @PostMapping
     public ResponseEntity<PieceRechange> ajouterPiece(@RequestBody PieceRechange piece) {
         return ResponseEntity.ok(pieceRepository.save(piece));
     }
 
-    @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR')")
+    @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR','TECHNICIEN')")
     @PutMapping("/{id}")
     public ResponseEntity<PieceRechange> modifierPiece(@PathVariable Long id, @RequestBody PieceRechange pieceDetails) {
         PieceRechange piece = pieceRepository.findById(id).orElseThrow(() -> new RuntimeException("Pièce introuvable"));
@@ -40,7 +40,7 @@ public class PieceRechangeController {
         return ResponseEntity.ok(pieceRepository.save(piece));
     }
 
-    @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR')")
+    @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR','TECHNICIEN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimerPiece(@PathVariable Long id) {
         pieceRepository.deleteById(id);

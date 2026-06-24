@@ -11,4 +11,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class AuthenticationResponse {
     private String token;
+    private Long idUtilisateur;
+    private String nom;
+    private String prenom;
+    private String role;
 }

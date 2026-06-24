@@ -1,7 +1,9 @@
 package chargeur.backend.controllers;
 
 import chargeur.backend.Dto.MaintenancePreventiveRequestDto;
+import chargeur.backend.Model.Intervention.Intervention;
 import chargeur.backend.Model.Intervention.MaintenancePreventive;
+import chargeur.backend.service.InterventionService;
 import chargeur.backend.service.MaintenancePreventiveService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import java.util.List;
 public class MaintenancePreventiveController {
 
     private final MaintenancePreventiveService maintenanceService;
+    private final InterventionService interventionService;
 
     @PreAuthorize("hasAnyAuthority('RESPONSABLE', 'ADMINISTRATEUR')")
     @PostMapping("/planifier")
@@ -27,5 +30,10 @@ public class MaintenancePreventiveController {
     @GetMapping("/alertes")
     public ResponseEntity<List<MaintenancePreventive>> getAlertes() {
         return ResponseEntity.ok(maintenanceService.getAlertesMoisCourant());
+    }
+    // Dans InterventionController.java
+    @GetMapping("/mes-missions/{idTechnicien}")
+    public ResponseEntity<List<Intervention>> getMissions(@PathVariable Long idTechnicien) {
+        return ResponseEntity.ok(interventionService.findByTechnicien(idTechnicien));
     }
 }

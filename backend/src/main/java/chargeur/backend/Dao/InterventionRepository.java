@@ -17,4 +17,5 @@ public interface InterventionRepository extends JpaRepository<Intervention, Long
 
     //Compter les interventions actives d'un technicien
     long countByTechnicien_IdUtilisateurAndStatut(Long idTechnicien, StatutIntervention statut);
+    long countByTechnicien_IdUtilisateur(Long idTechnicien);
 }

@@ -32,10 +32,13 @@ public class AuthenticationService {
         var utilisateur = repository.findByEmail(request.getEmail())
                 .orElseThrow();
 
-        // 3. ✨ On glisse le rôle ET L'ID de l'utilisateur dans le JWT !
+        // 3.toutes les informations utiles dans le JWT
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("role", utilisateur.getAuthorities().toString());
         extraClaims.put("id", utilisateur.getIdUtilisateur());
+        extraClaims.put("nom", utilisateur.getNom());
+        extraClaims.put("prenom", utilisateur.getPrenom());
+
 
         // 4. On génère le Token avec ces nouvelles informations
         var jwtToken = jwtService.generateToken(extraClaims, utilisateur);

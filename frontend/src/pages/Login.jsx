@@ -11,20 +11,20 @@ export default function Login() {
   const navigate = useNavigate();
 
   // Configuration des éléments pour la galerie WebGL avec des images IT/Tech
- const galleryItems = [
-  {
-    image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80',
-    text: 'Assistance & Suivi',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=800&q=80',
-    text: 'Supervision & Équipes',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=800&q=80',
-    text: ' Interventions Terrain',
-  },
-];
+  const galleryItems = [
+    {
+      image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80',
+      text: 'Assistance & Suivi',
+    },
+    {
+      image: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=800&q=80',
+      text: 'Supervision & Équipes',
+    },
+    {
+      image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=800&q=80',
+      text: ' Interventions Terrain',
+    },
+  ];
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -33,13 +33,21 @@ export default function Login() {
     try {
       localStorage.clear();
       const response = await api.post('/auth/login', { email, motDePasse });
-      const token = response.data.token;
       
+      // Récupération du token (gère si l'API renvoie { token: "..." } ou juste le string du token)
+      const token = response.data.token || response.data;
+      
+      // Décryptage du payload JWT
       const payload = JSON.parse(atob(token.split('.')[1]));
-      const tokenRole = payload.role.toUpperCase();
       
-      const userId = payload.id;
-      const userName = payload.prenom && payload.nom ? `${payload.prenom} ${payload.nom}` : 'Utilisateur';
+      // Extraction Intelligente du Nom (Backend Data > JWT Payload > Valeur par défaut)
+      const prenom = response.data.prenom || payload.prenom || '';
+      const nom = response.data.nom || payload.nom || '';
+      const userName = (prenom || nom) ? `${prenom} ${nom}`.trim() : 'Utilisateur';
+      
+      // Extraction des autres informations
+      const userId = response.data.idUtilisateur || response.data.id || payload.id;
+      const tokenRole = (response.data.role || payload.role || '').toUpperCase();
       
       let displayRole = "Utilisateur";
       if (tokenRole.includes('RESPONSABLE')) displayRole = "Responsable Maintenance";
@@ -47,16 +55,19 @@ export default function Login() {
       else if (tokenRole.includes('DEMANDEUR')) displayRole = "Demandeur";
       else if (tokenRole.includes('ADMINISTRATEUR')) displayRole = "Administrateur";
 
+      // Sauvegarde dans le navigateur
       localStorage.setItem('jwt_token', token);
       localStorage.setItem('user_id', userId);
       localStorage.setItem('user_name', userName);
       localStorage.setItem('user_role', displayRole);
 
-      if (tokenRole.includes('DEMANDEUR'))    navigate('/demandeur');
+      // Redirection selon le rôle
+      if (tokenRole.includes('DEMANDEUR')) navigate('/demandeur');
       else if (tokenRole.includes('RESPONSABLE')) navigate('/responsable');
-      else if (tokenRole.includes('TECHNICIEN'))  navigate('/technicien');
+      else if (tokenRole.includes('TECHNICIEN')) navigate('/technicien');
       else if (tokenRole.includes('ADMINISTRATEUR')) navigate('/admin');
       else navigate('/login');
+      
     } catch {
       setErreur('Email ou mot de passe incorrect.');
     } finally {

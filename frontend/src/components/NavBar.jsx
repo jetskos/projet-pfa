@@ -6,7 +6,6 @@ const NavBar = ({ utilisateur, role, homeLink, liens }) => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // États pour gérer les notifications
     const [notifications, setNotifications] = useState([]);
     const [showNotifs, setShowNotifs] = useState(false);
     const userId = localStorage.getItem('user_id');
@@ -15,7 +14,6 @@ const NavBar = ({ utilisateur, role, homeLink, liens }) => {
         if (!userId) return;
         try {
             const res = await api.get(`/notifications/non-lues/${userId}`);
-            // Trie les notifications de la plus récente à la plus ancienne
             const triees = res.data.sort((a, b) => new Date(b.dateEnvoi) - new Date(a.dateEnvoi));
             setNotifications(triees);
         } catch (error) {
@@ -23,7 +21,6 @@ const NavBar = ({ utilisateur, role, homeLink, liens }) => {
         }
     };
 
-    // Polling : on vérifie les alertes toutes les 30 secondes
     useEffect(() => {
         fetchNotifications();
         const interval = setInterval(fetchNotifications, 30000);
@@ -121,30 +118,35 @@ const NavBar = ({ utilisateur, role, homeLink, liens }) => {
                                                     </div>
                                                     <p className="mb-0 text-dark fw-medium" style={{ fontSize: '13px', lineHeight: 1.4 }}>{notif.message}</p>
                                                 </div>
-                                                
                                             ))}
                                         </div>
-                                        
                                     )}
                                     <div className="p-2 border-top bg-light text-center">
-                                   <Link to="/notifications" onClick={() => setShowNotifs(false)} className="text-decoration-none text-primary fw-medium" style={{ fontSize: '12px' }}>
-                                                      Voir tout l'historique →
+                                       <Link to="/notifications" onClick={() => setShowNotifs(false)} className="text-decoration-none text-primary fw-medium" style={{ fontSize: '12px' }}>
+                                              Voir tout l'historique →
                                        </Link>
-                                             </div>
+                                     </div>
                                 </div>
                             )}
                         </div>
                         {/* ----------------------------- */}
 
-                        <div className="d-flex align-items-center me-4">
-                            <div className="bg-light text-primary d-flex justify-content-center align-items-center rounded-circle fw-bold me-3" style={{ width: '40px', height: '40px', fontSize: '14px' }}>
+                        {/* --- PROFIL UTILISATEUR CLIQUABLE --- */}
+                        <Link to="/profil" className="d-flex align-items-center me-4 text-decoration-none">
+                            <div 
+                                className="bg-light text-primary d-flex justify-content-center align-items-center rounded-circle fw-bold me-3 shadow-sm" 
+                                style={{ width: '40px', height: '40px', fontSize: '14px', transition: 'all 0.2s', border: '2px solid transparent' }} 
+                                onMouseEnter={e => e.currentTarget.style.borderColor = '#2563eb'} 
+                                onMouseLeave={e => e.currentTarget.style.borderColor = 'transparent'}
+                            >
                                 {getInitials(utilisateur)}
                             </div>
                             <div className="text-start d-none d-lg-block">
-                                <div className="fw-bold text-dark lh-1" style={{ fontSize: '14px' }}>{utilisateur}</div>
+                                <div className="fw-bold text-dark lh-1" style={{ fontSize: '14px', color: '#111827' }}>{utilisateur}</div>
                                 <div className="text-muted mt-1" style={{ fontSize: '12px' }}>{role}</div>
                             </div>
-                        </div>
+                        </Link>
+
                         <button className="btn btn-outline-secondary btn-sm fw-medium px-4 rounded-pill" onClick={handleLogout} style={{ fontSize: '13px' }}>
                             Déconnexion
                         </button>
